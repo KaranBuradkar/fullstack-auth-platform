@@ -154,7 +154,7 @@ public enum ApiErrorCode {
     ),
 
     OTP_EXPIRED(
-            HttpStatus.BAD_REQUEST,
+            HttpStatus.UNPROCESSABLE_CONTENT,
             "The OTP has expired"
     ),
 
@@ -188,7 +188,7 @@ public enum ApiErrorCode {
     ),
 
     PASSWORD_RESET_TOKEN_EXPIRED(
-            HttpStatus.BAD_REQUEST,
+            HttpStatus.UNPROCESSABLE_CONTENT,
             "The password reset token has expired"
     ),
 

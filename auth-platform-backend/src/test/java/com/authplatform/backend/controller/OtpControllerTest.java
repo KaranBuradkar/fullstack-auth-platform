@@ -298,7 +298,7 @@ public class OtpControllerTest {
             mockMvc.perform(post(VERIFY_OTP_URL)
                             .contentType(MediaType.APPLICATION_JSON)
                             .content(validVerifyOtpJson()))
-                    .andExpect(status().isBadRequest());
+                    .andExpect(status().isUnprocessableContent());
 
             verify(otpService)
                     .verifyEmailVerificationOtp(any(VerifyEmailRequest.class));
