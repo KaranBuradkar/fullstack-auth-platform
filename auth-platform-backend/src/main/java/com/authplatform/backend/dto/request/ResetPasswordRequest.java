@@ -11,10 +11,11 @@ public record ResetPasswordRequest(
         String email,
 
         @NotBlank(message = "OTP is required")
+        @Size(min = 6, max = 6, message = "OTP digit length must be 6")
         String otp,
 
         @NotBlank(message = "Password is required")
-        @Size(min = 8, max = 100)
+        @Size(min = 8, max = 128, message = "Password length must be between 6 to 128")
         String newPassword
 
 ) {
