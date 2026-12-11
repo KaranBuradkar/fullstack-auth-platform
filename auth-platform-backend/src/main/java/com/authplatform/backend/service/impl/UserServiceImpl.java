@@ -1,5 +1,6 @@
 package com.authplatform.backend.service.impl;
 
+import com.authplatform.backend.dto.request.UpdateUserProfileRequest;
 import com.authplatform.backend.dto.response.UserProfileResponse;
 import com.authplatform.backend.entity.User;
 import com.authplatform.backend.exception.UserAlreadyExistsException;
@@ -33,7 +34,58 @@ public class UserServiceImpl implements UserService {
                 .addKeyValue("event", "USER_PROFILE_FETCH")
                 .log("User profile fetch start");
 
-        // 1. Get Current User
+        // 1. Get Current User and
+        // 2. Extract email
+        String email = getAuthenticationEmail();
+
+        // 3. Fetch User from Database
+        User user = fetchUser(email);
+
+        log.atInfo()
+                .addKeyValue("event", "USER_PROFILE_FETCH")
+                .log("User profile fetched completed");
+
+        // 4. Map entity to response dto and return
+        return userMapper.toProfileResponse(user);
+    }
+
+    @Override
+    public UserProfileResponse updateProfile(UpdateUserProfileRequest userProfileRequest) {
+        // 1. Get Authentication Email
+        String authenticationEmail = getAuthenticationEmail();
+
+        // 2. Fetch user entity
+        User user = fetchUser(authenticationEmail);
+
+        // 3. Update fields
+        if(!userProfileRequest.fullName().isBlank()) {
+            user.setFullName(userProfileRequest.fullName());
+        }
+        if(!userProfileRequest.profilePictureUrl().isBlank()) {
+            user.setProfilePictureUrl(userProfileRequest.profilePictureUrl());
+        }
+
+        // 4. Save user with updated fields
+        User updatedUser = userRepository.save(user);
+
+        // 5. Return response
+        return userMapper.toProfileResponse(updatedUser);
+    }
+
+    private User fetchUser(String email) {
+        return userRepository.findByEmail(email)
+                .orElseThrow(() -> {
+                    log.atWarn()
+                            .addKeyValue("event", "USER_PROFILE_FETCH")
+                            .addKeyValue("reason", "USER_NOT_FOUND")
+                            .log("User profile fetch rejected");
+
+                    return new UserNotFoundException();
+                });
+    }
+
+    // Authenticated User's email
+    private String getAuthenticationEmail() {
         Authentication authentication = SecurityContextHolder
                 .getContext().getAuthentication();
         if (authentication == null) {
@@ -43,26 +95,7 @@ public class UserServiceImpl implements UserService {
                     .log("User profile fetch rejected");
             throw new UserAlreadyExistsException();
         }
-        // 2. Extract email
-        String email = authentication.getName();
-
-        // 3. Fetch User from Database
-        User user = userRepository.findByEmail(email)
-                .orElseThrow(() -> {
-                    log.atWarn()
-                            .addKeyValue("event", "USER_PROFILE_FETCH")
-                            .addKeyValue("reason", "USER_NOT_FOUND")
-                            .log("User profile fetch rejected");
-
-                    return new UserNotFoundException();
-                });
-
-        log.atInfo()
-                .addKeyValue("event", "USER_PROFILE_FETCH")
-                .log("User profile fetched completed");
-
-        // 4. Map entity to response dto and return
-        return userMapper.toProfileResponse(user);
+        return authentication.getName();
     }
 
 }
