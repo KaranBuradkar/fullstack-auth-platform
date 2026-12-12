@@ -8,5 +8,11 @@ export const userService = {
     async userDetails() {
         const response = await axiosClient.get(API_ENDPOINTSTES.USER.PROFILE);
         return response.data;
+    },
+
+    // Update user details
+    async updateUserDetails(playload) {
+        const response = await axiosClient.patch(API_ENDPOINTSTES.USER.PROFILE, playload);
+        return response.data;
     }
 }
