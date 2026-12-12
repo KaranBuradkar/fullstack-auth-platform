@@ -10,7 +10,7 @@ import ForgotPassword from "../pages/auth/ForgotPassword";
 import { useAuth } from "../hooks/useAuth";
 import { APP_ROUTES } from "../config/AppRouteEndpoints";
 import { UserProvider } from "../context/UserContext";
-import UserProfile from "../pages/UserProfile";
+import UserProfile from "../pages/user/UserProfile";
 
 const ProtectedRoute = ({ children }) => {
   const { isAuthenticated } = useAuth();
