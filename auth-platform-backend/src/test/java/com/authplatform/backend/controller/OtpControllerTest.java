@@ -360,27 +360,24 @@ public class OtpControllerTest {
             verifyNoInteractions(otpService);
         }
 
+
         @Test
         @DisplayName("Should return 400 when email format is invalid")
         void shouldReturnBadRequestWhenEmailFormatIsInvalid() throws Exception {
 
-            doThrow(new UserNotFoundException())
-                    .when(otpService)
-                    .verifyEmailVerificationOtp(new VerifyEmailRequest("invalid-email", any()));
-
             String json = """
-                    {
-                        "email": "invalid-email",
-                        "otp": "123456"
-                    }
-                    """;
+            {
+                "email": "invalid-email",
+                "otp": "123456"
+            }
+            """;
 
             mockMvc.perform(post(VERIFY_OTP_URL)
                             .contentType(MediaType.APPLICATION_JSON)
                             .content(json))
-                    .andExpect(status().isNotFound());
+                    .andExpect(status().isBadRequest());
 
-            verify(otpService).verifyEmailVerificationOtp(any(VerifyEmailRequest.class));
+            verifyNoInteractions(otpService);
         }
 
         @Test
