@@ -1,13 +1,14 @@
 import { useState } from "react";
 import { useNavigate } from "react-router-dom";
 
+import { tokenStorage } from "../../utils/storage";
 import { authService } from "../../services/authService";
 import { useAuth } from "../../hooks/useAuth";
 import { APP_ROUTES } from "../../config/AppRouteEndpoints";
 import { getApiErrorMessage } from '../../utils/apiError';
 
 const ChangePassword = () => {
-    const { changePassword } = useAuth();
+    const { changePassword, setAuthTokens } = useAuth();
     const navigate = useNavigate();
 
     const [form, setForm] = useState({
@@ -36,14 +37,23 @@ const ChangePassword = () => {
         setError("");
 
         try {
+            // Call the changePassword function from the authService to update the password
+            // This function should return the new access and refresh tokens upon successful password change
             const response = await authService.changePassword(form);
 
+            // If the response indicates failure, set an error message and exit
             if (!response?.success) {
+                console.error("Failed to change password", response?.message);
                 setError(
                     response?.message || "Unable to change password."
                 );
                 return;
             }
+
+            // Update tokens in context and local storage after successful password change
+            const newAccessToken = response.data.accessToken;
+            const newRefreshToken = response.data.refreshToken;
+            setAuthTokens(newAccessToken, newRefreshToken);
 
             // Clear sensitive form values after success
             setForm({
@@ -51,6 +61,7 @@ const ChangePassword = () => {
                 newPassword: "",
             });
 
+            // Navigate to the dashboard or another page after successful password change
             navigate(APP_ROUTES.USER.DASHBOARD, {
                 replace: true,
                 state: {

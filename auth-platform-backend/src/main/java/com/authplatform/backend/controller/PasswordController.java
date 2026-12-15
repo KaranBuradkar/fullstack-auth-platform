@@ -7,6 +7,7 @@ import com.authplatform.backend.common.response.ApiSuccessCode;
 import com.authplatform.backend.dto.request.ChangePasswordRequest;
 import com.authplatform.backend.dto.request.ForgotPasswordRequest;
 import com.authplatform.backend.dto.request.ResetPasswordRequest;
+import com.authplatform.backend.dto.response.UserTokenResponse;
 import com.authplatform.backend.service.PasswordService;
 
 import io.swagger.v3.oas.annotations.Operation;
@@ -226,14 +227,14 @@ public class PasswordController extends BaseController {
             )
     })
     @PostMapping("/change")
-    public ResponseEntity<ApiResponse<Void>> changePassword(
+    public ResponseEntity<ApiResponse<UserTokenResponse>> changePassword(
             @Valid @RequestBody ChangePasswordRequest request
     ) {
-        passwordService.changePassword(request);
+        UserTokenResponse response = passwordService.changePassword(request);
 
         return buildResponse(
                 ApiSuccessCode.PASSWORD_CHANGED,
-                null,
+                response,
                 HttpStatus.OK
         );
     }

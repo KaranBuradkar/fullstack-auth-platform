@@ -8,12 +8,16 @@ import com.authplatform.backend.common.service.email.EmailService;
 import com.authplatform.backend.dto.request.ChangePasswordRequest;
 import com.authplatform.backend.dto.request.ForgotPasswordRequest;
 import com.authplatform.backend.dto.request.ResetPasswordRequest;
+import com.authplatform.backend.dto.response.UserTokenResponse;
 import com.authplatform.backend.entity.User;
 import com.authplatform.backend.entity.UserOTP;
+import com.authplatform.backend.entity.UserToken;
 import com.authplatform.backend.exception.UserNotFoundException;
+import com.authplatform.backend.exception.UserTokenNotFoundException;
 import com.authplatform.backend.repository.UserOtpRepository;
 import com.authplatform.backend.repository.UserRepository;
 import com.authplatform.backend.repository.UserTokenRepository;
+import com.authplatform.backend.security.JwtService;
 import com.authplatform.backend.security.otp.OtpEncoder;
 import com.authplatform.backend.security.otp.OtpGenerator;
 import com.authplatform.backend.security.otp.OtpProperties;
@@ -38,6 +42,7 @@ import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.security.crypto.password.PasswordEncoder;
 
 import java.time.Instant;
+import java.util.Date;
 import java.util.Optional;
 
 import static org.assertj.core.api.Assertions.*;
@@ -76,6 +81,9 @@ public class PasswordServiceImplTest {
 
     @Mock
     private OtpProperties otpProperties;
+
+    @Mock
+    private JwtService jwtService;
 
     @InjectMocks
     private PasswordServiceImpl passwordService;
@@ -436,7 +444,6 @@ public class PasswordServiceImplTest {
             resetOtp = createResetOtp(
                     user,
                     0,
-                    MAX_ATTEMPTS,
                     Instant.now().plusSeconds(300)
             );
         }
@@ -444,14 +451,13 @@ public class PasswordServiceImplTest {
         private UserOTP createResetOtp(
                 User user,
                 int attempts,
-                int maxAttempts,
                 Instant expiry
         ) {
             return UserOTP.of(
                     user,
                     HASHED_OTP,
                     attempts,
-                    maxAttempts,
+                    MAX_ATTEMPTS,
                     expiry
             );
         }
@@ -585,7 +591,6 @@ public class PasswordServiceImplTest {
             resetOtp = createResetOtp(
                     user,
                     MAX_ATTEMPTS,
-                    MAX_ATTEMPTS,
                     Instant.now().plusSeconds(300)
             );
 
@@ -613,7 +618,6 @@ public class PasswordServiceImplTest {
             resetOtp = createResetOtp(
                     user,
                     0,
-                    MAX_ATTEMPTS,
                     Instant.now().minusSeconds(60)
             );
 
@@ -774,21 +778,48 @@ public class PasswordServiceImplTest {
     @DisplayName("changePassword()")
     class ChangePasswordTests {
 
-        private ChangePasswordRequest request;
+        private static final String ACCESS_TOKEN = "new-access-token";
+        private static final String REFRESH_TOKEN = "new-refresh-token";
 
+        private static final Instant TOKEN_EXPIRY =
+                Instant.now().plusSeconds(3600);
+
+        private ChangePasswordRequest request;
         private Authentication authentication;
+        private UserToken userToken;
 
         private static final String CURRENT_PASSWORD = "Current@123";
         private static final String ENCODED_CURRENT_PASSWORD = "$2a$12$currentHash";
 
         @BeforeEach
         void setUp() {
-
             request = mock(ChangePasswordRequest.class);
             authentication = mock(Authentication.class);
+            userToken = mock(UserToken.class);
         }
 
         private void givenAuthenticatedUser() {
+
+            SecurityContextHolder.getContext()
+                    .setAuthentication(authentication);
+
+            when(authentication.getName()).thenReturn(EMAIL);
+
+            when(userRepository.findByEmail(EMAIL))
+                    .thenReturn(Optional.of(user));
+
+            when(user.getPassword())
+                    .thenReturn(ENCODED_CURRENT_PASSWORD);
+        }
+
+
+        private void givenValidCredentials() {
+
+            when(request.currentPassword())
+                    .thenReturn(CURRENT_PASSWORD);
+
+            when(request.newPassword())
+                    .thenReturn(NEW_PASSWORD);
 
             SecurityContextHolder.getContext()
                     .setAuthentication(authentication);
@@ -801,19 +832,6 @@ public class PasswordServiceImplTest {
 
             when(user.getPassword())
                     .thenReturn(ENCODED_CURRENT_PASSWORD);
-        }
-
-        @Test
-        @DisplayName("Should change password successfully")
-        void changePassword_shouldChangePasswordSuccessfully() {
-
-            when(request.currentPassword())
-                    .thenReturn(CURRENT_PASSWORD);
-
-            when(request.newPassword())
-                    .thenReturn(NEW_PASSWORD);
-
-            givenAuthenticatedUser();
 
             when(passwordEncoder.matches(
                     CURRENT_PASSWORD,
@@ -824,51 +842,90 @@ public class PasswordServiceImplTest {
                     NEW_PASSWORD,
                     ENCODED_CURRENT_PASSWORD
             )).thenReturn(false);
+        }
+
+        private void givenEncodedNewPassword() {
 
             when(passwordEncoder.encode(NEW_PASSWORD))
                     .thenReturn(ENCODED_NEW_PASSWORD);
-
-            changePasswordAndVerifySuccess();
         }
 
-        private void changePasswordAndVerifySuccess() {
+        private void givenUserSavedSuccessfully() {
 
-            passwordService.changePassword(request);
+            when(userRepository.save(user))
+                    .thenReturn(user);
+        }
 
-            verify(passwordEncoder).encode(NEW_PASSWORD);
+        private void givenAccessTokenGenerated() {
+
+            when(jwtService.generateAccessToken(user))
+                    .thenReturn(ACCESS_TOKEN);
+        }
+
+        private void givenRefreshTokenGenerated() {
+
+            when(jwtService.generateNewRefreshToken(user))
+                    .thenReturn(REFRESH_TOKEN);
+
+            when(jwtService.getExpiry(REFRESH_TOKEN))
+                    .thenReturn(Date.from(TOKEN_EXPIRY));
+        }
+
+        private void givenExistingRefreshToken() {
+
+            when(userTokenRepository.findByUser(user))
+                    .thenReturn(Optional.of(userToken));
+
+            when(userTokenRepository.save(userToken))
+                    .thenReturn(userToken);
+
+            when(userToken.getRefreshToken())
+                    .thenReturn(REFRESH_TOKEN);
+
+            when(userToken.getExpiryDate())
+                    .thenReturn(TOKEN_EXPIRY);
+        }
+
+        private void givenValidPasswordChange() {
+
+            givenValidCredentials();
+            givenEncodedNewPassword();
+            givenUserSavedSuccessfully();
+            givenAccessTokenGenerated();
+            givenRefreshTokenGenerated();
+            givenExistingRefreshToken();
+        }
+
+        @Test
+        @DisplayName("Should change password and generate new tokens successfully")
+        void changePassword_shouldChangePasswordSuccessfully() {
+
+            givenValidPasswordChange();
+
+            UserTokenResponse response =
+                    passwordService.changePassword(request);
+
+            assertThat(response).isNotNull();
+            assertThat(response.accessToken()).isEqualTo(ACCESS_TOKEN);
+            assertThat(response.refreshToken()).isEqualTo(REFRESH_TOKEN);
+            assertThat(response.expirationIn()).isEqualTo(TOKEN_EXPIRY);
 
             verify(user).setPassword(ENCODED_NEW_PASSWORD);
-
             verify(userRepository).save(user);
 
-            verify(userTokenRepository)
-                    .revokeAllTokensByUserId(user.getId());
+            verify(jwtService).generateAccessToken(user);
+            verify(jwtService).generateNewRefreshToken(user);
+            verify(jwtService).getExpiry(REFRESH_TOKEN);
+
+            verify(userTokenRepository).findByUser(user);
+            verify(userTokenRepository).save(userToken);
         }
 
         @Test
         @DisplayName("Should verify current password before changing it")
         void changePassword_shouldVerifyCurrentPassword() {
 
-            when(request.currentPassword())
-                    .thenReturn(CURRENT_PASSWORD);
-
-            when(request.newPassword())
-                    .thenReturn(NEW_PASSWORD);
-
-            givenAuthenticatedUser();
-
-            when(passwordEncoder.matches(
-                    CURRENT_PASSWORD,
-                    ENCODED_CURRENT_PASSWORD
-            )).thenReturn(true);
-
-            when(passwordEncoder.matches(
-                    NEW_PASSWORD,
-                    ENCODED_CURRENT_PASSWORD
-            )).thenReturn(false);
-
-            when(passwordEncoder.encode(NEW_PASSWORD))
-                    .thenReturn(ENCODED_NEW_PASSWORD);
+            givenValidPasswordChange();
 
             passwordService.changePassword(request);
 
@@ -879,7 +936,7 @@ public class PasswordServiceImplTest {
         }
 
         @Test
-        @DisplayName("Should reject change when current password is incorrect")
+        @DisplayName("Should reject incorrect current password")
         void changePassword_shouldRejectIncorrectCurrentPassword() {
 
             when(request.currentPassword())
@@ -897,10 +954,9 @@ public class PasswordServiceImplTest {
                     .isInstanceOf(BadRequestException.class);
 
             verify(passwordEncoder, never()).encode(anyString());
-
             verify(userRepository, never()).save(any());
 
-            verifyNoInteractions(userTokenRepository);
+            verifyNoInteractions(jwtService, userTokenRepository);
         }
 
         @Test
@@ -930,80 +986,44 @@ public class PasswordServiceImplTest {
                     .isInstanceOf(BadRequestException.class);
 
             verify(passwordEncoder, never()).encode(anyString());
-
             verify(userRepository, never()).save(any());
 
-            verifyNoInteractions(userTokenRepository);
+            verifyNoInteractions(jwtService, userTokenRepository);
         }
 
         @Test
         @DisplayName("Should encode new password before saving user")
         void changePassword_shouldEncodeBeforeSavingUser() {
 
-            when(request.currentPassword())
-                    .thenReturn(CURRENT_PASSWORD);
-
-            when(request.newPassword())
-                    .thenReturn(NEW_PASSWORD);
-
-            givenAuthenticatedUser();
-
-            when(passwordEncoder.matches(
-                    CURRENT_PASSWORD,
-                    ENCODED_CURRENT_PASSWORD
-            )).thenReturn(true);
-
-            when(passwordEncoder.matches(
-                    NEW_PASSWORD,
-                    ENCODED_CURRENT_PASSWORD
-            )).thenReturn(false);
-
-            when(passwordEncoder.encode(NEW_PASSWORD))
-                    .thenReturn(ENCODED_NEW_PASSWORD);
+            givenValidPasswordChange();
 
             InOrder inOrder = inOrder(
                     passwordEncoder,
                     user,
                     userRepository,
+                    jwtService,
                     userTokenRepository
             );
 
             passwordService.changePassword(request);
 
             inOrder.verify(passwordEncoder).encode(NEW_PASSWORD);
-
             inOrder.verify(user).setPassword(ENCODED_NEW_PASSWORD);
-
             inOrder.verify(userRepository).save(user);
 
-            inOrder.verify(userTokenRepository)
-                    .revokeAllTokensByUserId(user.getId());
+            inOrder.verify(jwtService).generateAccessToken(user);
+            inOrder.verify(jwtService).generateNewRefreshToken(user);
+            inOrder.verify(jwtService).getExpiry(REFRESH_TOKEN);
+
+            inOrder.verify(userTokenRepository).findByUser(user);
+            inOrder.verify(userTokenRepository).save(userToken);
         }
 
         @Test
-        @DisplayName("Should never save raw new password")
+        @DisplayName("Should never store raw new password")
         void changePassword_shouldNeverStoreRawPassword() {
 
-            when(request.currentPassword())
-                    .thenReturn(CURRENT_PASSWORD);
-
-            when(request.newPassword())
-                    .thenReturn(NEW_PASSWORD);
-
-            givenAuthenticatedUser();
-
-            when(passwordEncoder.matches(
-                    CURRENT_PASSWORD,
-                    ENCODED_CURRENT_PASSWORD
-            )).thenReturn(true);
-
-            when(passwordEncoder.matches(
-                    NEW_PASSWORD,
-                    ENCODED_CURRENT_PASSWORD
-            )).thenReturn(false);
-
-            when(passwordEncoder.encode(NEW_PASSWORD))
-                    .thenReturn(ENCODED_NEW_PASSWORD);
+            givenValidPasswordChange();
 
             passwordService.changePassword(request);
 
@@ -1014,38 +1034,72 @@ public class PasswordServiceImplTest {
         }
 
         @Test
-        @DisplayName("Should revoke all existing refresh tokens after password change")
-        void changePassword_shouldRevokeAllExistingTokens() {
+        @DisplayName("Should update existing refresh token")
+        void changePassword_shouldUpdateExistingRefreshToken() {
 
-            when(request.currentPassword())
-                    .thenReturn(CURRENT_PASSWORD);
-
-            when(request.newPassword())
-                    .thenReturn(NEW_PASSWORD);
-
-            givenAuthenticatedUser();
-
-            when(passwordEncoder.matches(
-                    CURRENT_PASSWORD,
-                    ENCODED_CURRENT_PASSWORD
-            )).thenReturn(true);
-
-            when(passwordEncoder.matches(
-                    NEW_PASSWORD,
-                    ENCODED_CURRENT_PASSWORD
-            )).thenReturn(false);
-
-            when(passwordEncoder.encode(NEW_PASSWORD))
-                    .thenReturn(ENCODED_NEW_PASSWORD);
+            givenValidPasswordChange();
 
             passwordService.changePassword(request);
 
-            verify(userTokenRepository)
-                    .revokeAllTokensByUserId(user.getId());
+            verify(userToken).setRefreshToken(REFRESH_TOKEN);
+            verify(userToken).setExpiryDate(Date.from(TOKEN_EXPIRY).toInstant());
+            verify(userToken).setRevoked(false);
+
+            verify(userTokenRepository).save(userToken);
         }
 
         @Test
-        @DisplayName("Should not change password when authentication is missing")
+        @DisplayName("Should return generated access token")
+        void changePassword_shouldReturnGeneratedAccessToken() {
+
+            givenValidPasswordChange();
+
+            UserTokenResponse response =
+                    passwordService.changePassword(request);
+
+            assertThat(response.accessToken())
+                    .isEqualTo(ACCESS_TOKEN);
+        }
+
+        @Test
+        @DisplayName("Should return updated refresh token")
+        void changePassword_shouldReturnUpdatedRefreshToken() {
+
+            givenValidPasswordChange();
+
+            UserTokenResponse response =
+                    passwordService.changePassword(request);
+
+            assertThat(response.refreshToken())
+                    .isEqualTo(REFRESH_TOKEN);
+        }
+
+        @Test
+        @DisplayName("Should return refresh token expiry date")
+        void changePassword_shouldReturnRefreshTokenExpiryDate() {
+
+            givenValidPasswordChange();
+
+            UserTokenResponse response =
+                    passwordService.changePassword(request);
+
+            assertThat(response.expirationIn())
+                    .isEqualTo(TOKEN_EXPIRY);
+        }
+
+        @Test
+        @DisplayName("Should reset revoked status of existing refresh token")
+        void changePassword_shouldUnrevokeExistingRefreshToken() {
+
+            givenValidPasswordChange();
+
+            passwordService.changePassword(request);
+
+            verify(userToken).setRevoked(false);
+        }
+
+        @Test
+        @DisplayName("Should throw exception when authentication is missing")
         void changePassword_shouldThrowWhenAuthenticationIsMissing() {
 
             SecurityContextHolder.clearContext();
@@ -1057,6 +1111,7 @@ public class PasswordServiceImplTest {
             verifyNoInteractions(
                     userRepository,
                     passwordEncoder,
+                    jwtService,
                     userTokenRepository
             );
         }
@@ -1077,55 +1132,47 @@ public class PasswordServiceImplTest {
                     passwordService.changePassword(request))
                     .isInstanceOf(UserNotFoundException.class);
 
-            verifyNoInteractions(passwordEncoder, userTokenRepository);
+            verifyNoInteractions(
+                    passwordEncoder,
+                    jwtService,
+                    userTokenRepository
+            );
         }
 
+
         @Test
-        @DisplayName("Should not revoke tokens when current password is incorrect")
-        void changePassword_shouldNotRevokeTokensWhenCurrentPasswordIsIncorrect() {
+        @DisplayName("Should throw exception when refresh token does not exist")
+        void changePassword_shouldThrowWhenRefreshTokenNotFound() {
 
-            when(request.currentPassword())
-                    .thenReturn(CURRENT_PASSWORD);
+            givenValidCredentials();
+            givenEncodedNewPassword();
+            givenUserSavedSuccessfully();
+            givenAccessTokenGenerated();
+            givenRefreshTokenGenerated();
 
-            givenAuthenticatedUser();
-
-            when(passwordEncoder.matches(
-                    CURRENT_PASSWORD,
-                    ENCODED_CURRENT_PASSWORD
-            )).thenReturn(false);
+            when(userTokenRepository.findByUser(user))
+                    .thenReturn(Optional.empty());
 
             assertThatThrownBy(() ->
                     passwordService.changePassword(request))
-                    .isInstanceOf(BadRequestException.class);
+                    .isInstanceOf(UserTokenNotFoundException.class);
 
-            verify(userTokenRepository, never())
-                    .revokeAllTokensByUserId(any());
+            verify(userRepository).save(user);
+
+            verify(jwtService).generateAccessToken(user);
+            verify(jwtService).generateNewRefreshToken(user);
+
+            verify(userTokenRepository).findByUser(user);
+
+            verify(userTokenRepository, never()).save(any());
         }
 
         @Test
         @DisplayName("Should propagate user persistence failure")
         void changePassword_shouldPropagateUserSaveFailure() {
 
-            when(request.currentPassword())
-                    .thenReturn(CURRENT_PASSWORD);
-
-            when(request.newPassword())
-                    .thenReturn(NEW_PASSWORD);
-
-            givenAuthenticatedUser();
-
-            when(passwordEncoder.matches(
-                    CURRENT_PASSWORD,
-                    ENCODED_CURRENT_PASSWORD
-            )).thenReturn(true);
-
-            when(passwordEncoder.matches(
-                    NEW_PASSWORD,
-                    ENCODED_CURRENT_PASSWORD
-            )).thenReturn(false);
-
-            when(passwordEncoder.encode(NEW_PASSWORD))
-                    .thenReturn(ENCODED_NEW_PASSWORD);
+            givenValidCredentials();
+            givenEncodedNewPassword();
 
             RuntimeException exception =
                     new RuntimeException("User persistence failed");
@@ -1137,47 +1184,99 @@ public class PasswordServiceImplTest {
                     passwordService.changePassword(request))
                     .isSameAs(exception);
 
-            verify(userTokenRepository, never())
-                    .revokeAllTokensByUserId(any());
+            verify(user).setPassword(ENCODED_NEW_PASSWORD);
+            verify(userRepository).save(user);
+
+            verifyNoInteractions(jwtService, userTokenRepository);
         }
 
         @Test
-        @DisplayName("Should propagate token revocation failure")
-        void changePassword_shouldPropagateTokenRevocationFailure() {
+        @DisplayName("Should propagate access token generation failure")
+        void changePassword_shouldPropagateAccessTokenGenerationFailure() {
 
-            when(request.currentPassword())
-                    .thenReturn(CURRENT_PASSWORD);
-
-            when(request.newPassword())
-                    .thenReturn(NEW_PASSWORD);
-
-            givenAuthenticatedUser();
-
-            when(passwordEncoder.matches(
-                    CURRENT_PASSWORD,
-                    ENCODED_CURRENT_PASSWORD
-            )).thenReturn(true);
-
-            when(passwordEncoder.matches(
-                    NEW_PASSWORD,
-                    ENCODED_CURRENT_PASSWORD
-            )).thenReturn(false);
-
-            when(passwordEncoder.encode(NEW_PASSWORD))
-                    .thenReturn(ENCODED_NEW_PASSWORD);
+            givenValidCredentials();
+            givenEncodedNewPassword();
+            givenUserSavedSuccessfully();
 
             RuntimeException exception =
-                    new RuntimeException("Token revocation failed");
+                    new RuntimeException("Access token generation failed");
 
-            doThrow(exception)
-                    .when(userTokenRepository)
-                    .revokeAllTokensByUserId(any());
+            when(jwtService.generateAccessToken(user))
+                    .thenThrow(exception);
 
             assertThatThrownBy(() ->
                     passwordService.changePassword(request))
                     .isSameAs(exception);
 
             verify(userRepository).save(user);
+            verify(jwtService).generateAccessToken(user);
+
+            verify(jwtService, never())
+                    .generateNewRefreshToken(any());
+
+            verifyNoInteractions(userTokenRepository);
+        }
+
+        @Test
+        @DisplayName("Should propagate refresh token generation failure")
+        void changePassword_shouldPropagateRefreshTokenGenerationFailure() {
+
+            givenValidCredentials();
+            givenEncodedNewPassword();
+            givenUserSavedSuccessfully();
+            givenAccessTokenGenerated();
+
+            RuntimeException exception =
+                    new RuntimeException("Refresh token generation failed");
+
+            when(jwtService.generateNewRefreshToken(user))
+                    .thenThrow(exception);
+
+            assertThatThrownBy(() ->
+                    passwordService.changePassword(request))
+                    .isSameAs(exception);
+
+            verify(jwtService).generateAccessToken(user);
+            verify(jwtService).generateNewRefreshToken(user);
+
+            verify(jwtService, never())
+                    .getExpiry(anyString());
+
+            verifyNoInteractions(userTokenRepository);
+        }
+
+        @Test
+        @DisplayName("Should propagate refresh token persistence failure")
+        void changePassword_shouldPropagateTokenSaveFailure() {
+
+            givenValidCredentials();
+            givenEncodedNewPassword();
+            givenUserSavedSuccessfully();
+            givenAccessTokenGenerated();
+            givenRefreshTokenGenerated();
+
+            when(userTokenRepository.findByUser(user))
+                    .thenReturn(Optional.of(userToken));
+
+            RuntimeException exception =
+                    new RuntimeException("Token persistence failed");
+
+            when(userTokenRepository.save(userToken))
+                    .thenThrow(exception);
+
+            assertThatThrownBy(() ->
+                    passwordService.changePassword(request))
+                    .isSameAs(exception);
+
+            verify(userRepository).save(user);
+
+            verify(userTokenRepository).findByUser(user);
+
+            verify(userToken).setRefreshToken(REFRESH_TOKEN);
+            verify(userToken).setExpiryDate(Date.from(TOKEN_EXPIRY).toInstant());
+            verify(userToken).setRevoked(false);
+
+            verify(userTokenRepository).save(userToken);
         }
     }
 }

@@ -14,11 +14,19 @@ export const AuthProvider = ({ children }) => {
   const [refreshToken, setRefreshToken] = useState(tokenStorage.getRefreshToken() || null);
 
   const isAuthenticated = Boolean(accessToken);
+  
+  const setAuthTokens = (newAccessToken, newRefreshToken) => {
+    setAccessToken(newAccessToken);
+    setRefreshToken(newRefreshToken);
+    tokenStorage.setAccessToken(newAccessToken);
+    tokenStorage.setRefreshToken(newRefreshToken);
+  };
 
   const value = {
     accessToken, setAccessToken,
     refreshToken, setRefreshToken,
-    isAuthenticated
+    isAuthenticated,
+    setAuthTokens,
   }
 
   return (
