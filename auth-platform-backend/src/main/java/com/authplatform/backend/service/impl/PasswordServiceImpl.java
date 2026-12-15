@@ -1,13 +1,14 @@
 package com.authplatform.backend.service.impl;
 
-import com.authplatform.backend.common.exception.ApiAuthenticationException;
-import com.authplatform.backend.common.exception.ApiException;
-import com.authplatform.backend.common.exception.BadRequestException;
-import com.authplatform.backend.common.exception.OtpVerificationException;
+import com.authplatform.backend.common.exception.*;
 import com.authplatform.backend.common.response.ApiErrorCode;
 import com.authplatform.backend.common.service.email.EmailService;
+import com.authplatform.backend.dto.response.UserTokenResponse;
 import com.authplatform.backend.entity.UserOTP;
+import com.authplatform.backend.entity.UserToken;
+import com.authplatform.backend.exception.UserTokenNotFoundException;
 import com.authplatform.backend.repository.UserOtpRepository;
+import com.authplatform.backend.security.JwtService;
 import com.authplatform.backend.security.otp.OtpEncoder;
 import com.authplatform.backend.security.otp.OtpGenerator;
 import com.authplatform.backend.dto.request.ChangePasswordRequest;
@@ -42,6 +43,7 @@ public class PasswordServiceImpl implements PasswordService {
     private final UserTokenRepository userTokenRepository;
     private final OtpEncoder otpEncoder;
     private final OtpProperties otpProperties;
+    private final JwtService jwtService;
 
     public PasswordServiceImpl(
             UserRepository userRepository,
@@ -51,7 +53,8 @@ public class PasswordServiceImpl implements PasswordService {
             OtpGenerator otpGenerator,
             UserTokenRepository userTokenRepository,
             OtpEncoder otpEncoder,
-            OtpProperties otpProperties
+            OtpProperties otpProperties,
+            JwtService jwtService
     ) {
         this.userRepository = userRepository;
         this.userOtpRepository = userOtpRepository;
@@ -61,6 +64,7 @@ public class PasswordServiceImpl implements PasswordService {
         this.userTokenRepository = userTokenRepository;
         this.otpEncoder = otpEncoder;
         this.otpProperties = otpProperties;
+        this.jwtService = jwtService;
     }
 
     @Transactional
@@ -136,7 +140,7 @@ public class PasswordServiceImpl implements PasswordService {
 
     @Transactional
     @Override
-    public void changePassword(ChangePasswordRequest request) {
+    public UserTokenResponse changePassword(ChangePasswordRequest request) {
 
         // 1. Get current user
         Authentication authentication = SecurityContextHolder.getContext()
@@ -165,9 +169,35 @@ public class PasswordServiceImpl implements PasswordService {
 
         // 6. Update password
         user.setPassword(encodedPassword);
-        userRepository.save(user);
+        User updatedUser = userRepository.save(user);
 
-        // 7. Revoke existing token
-        userTokenRepository.revokeAllTokensByUserId(user.getId());
+        // 7. Generate new refresh token
+        String accessToken = jwtService.generateAccessToken(updatedUser);
+        String refreshToken = jwtService.generateNewRefreshToken(updatedUser);
+        Instant expiryDate = jwtService.getExpiry(refreshToken).toInstant();
+
+        // 8. Fetch and update refresh token
+        UserToken userToken = getRefreshToken(updatedUser);
+        userToken.setRevoked(false);
+        userToken.setRefreshToken(refreshToken);
+        userToken.setExpiryDate(expiryDate);
+
+        UserToken updatedUserToken = userTokenRepository.save(userToken);
+
+        return new UserTokenResponse(
+                accessToken,
+                updatedUserToken.getRefreshToken(),
+                updatedUserToken.getExpiryDate()
+        );
+    }
+
+    /**
+     * @param user user
+     * @return UserToken entity
+     */
+    private UserToken getRefreshToken(User user) {
+        return userTokenRepository
+                .findByUser(user)
+                .orElseThrow(UserTokenNotFoundException::new);
     }
 }
