@@ -50,6 +50,11 @@ const ChangePassword = () => {
                 return;
             }
 
+            console.log(`Password changed`, {
+                status: response?.status,
+                code: response?.code
+            });
+
             // Update tokens in context and local storage after successful password change
             const newAccessToken = response.data.accessToken;
             const newRefreshToken = response.data.refreshToken;

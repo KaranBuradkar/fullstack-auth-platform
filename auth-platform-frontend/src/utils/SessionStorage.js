@@ -32,7 +32,7 @@ export const tokenSessionStorage = {
     },
 
     // OTP SEND
-    saveOtpSent(otpSent) {
+    saveOtpSent(email) {
         if(!email) return;
 
         sessionStorage.setItem(
