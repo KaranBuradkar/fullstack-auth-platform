@@ -19,6 +19,11 @@ const VerifyEmail = () => {
 
     // Send Email OTP
     const handleSendEmailOTP = async () => {
+        if (!user?.email) {
+            setError("Email address is not available.");
+            return;
+        }
+
         setLoading(true);
         setMessage("");
         setError("");
@@ -27,31 +32,34 @@ const VerifyEmail = () => {
             const payload = {
                 email: user.email,
             };
-
             const response = await authService.sendEmailOTP(payload);
 
-            if (response.success) {
-                setOtpSent(true);
-                tokenSessionStorage.saveOtpSent(true);
-                setMessage(
-                    response.message ||
-                    "OTP sent successfully. Please check your email."
-                );
+            console.log("Send email OTP:", {
+                status: response?.status,
+                code: response?.code,
+            });
 
-            } else {
-                setError(
-                    response.message || "Failed to send OTP."
-                );
+            if (!response?.success) {
+                setError(response?.message || "Failed to send OTP.");
+                return;
             }
+
+            setOtp("");
+            setOtpSent(true);
+            tokenSessionStorage.saveOtpSent(user.email);
+
+            setMessage(
+                response.message || "Verification OTP sent to your email."
+            );
+
         } catch (error) {
             setError(getApiErrorMessage(error));
 
-            console.error("Send email OTP failed", {
+            console.error("Send email OTP failed:", {
                 status: error?.response?.status,
                 code: error?.response?.data?.code,
-                requestId: error?.response?.data?.requestId,
             });
-            
+
         } finally {
             setLoading(false);
         }
@@ -61,8 +69,13 @@ const VerifyEmail = () => {
     const handleVerifyEmail = async (e) => {
         e.preventDefault();
 
-        if (!otp.trim()) {
-            setError("Please enter the OTP.");
+        if (!user?.email) {
+            setError("Email address is not available.");
+            return;
+        }
+
+        if (!/^\d{6}$/.test(otp.trim())) {
+            setError("Please enter a valid 6-digit OTP.");
             return;
         }
 
@@ -71,40 +84,37 @@ const VerifyEmail = () => {
         setError("");
 
         try {
-            // Replace verifyEmailOTP with the actual method
-            // implemented in your authService.
-            const payload = {
+            const response = await authService.verifyEmailOTP({
                 email: user.email,
                 otp: otp.trim(),
-            };
+            });
 
-            const response = await authService.verifyEmailOTP(payload);
+            console.log("Email verification:", {
+                status: response?.status,
+                code: response?.code,
+            });
 
-            console.log("Email verification: ", response);
-            
-
-            if (response.success) {
-                setMessage(
-                    response.message ||
-                    "Email verified successfully!"
-                );
-
-                // Navigate to Dashboard
-                navigate(APP_ROUTES.USER.DASHBOARD);
+            if (!response?.success) {
+                setError(response?.message || "Invalid OTP.");
                 return;
-            } else {
-                setError(
-                    response.message || "Invalid OTP."
-                );
             }
+
+            setMessage(
+                response.message || "Email verified successfully!"
+            );
+
+            tokenSessionStorage.saveOtpSent(false);
+
+            navigate(APP_ROUTES.USER.DASHBOARD);
+
         } catch (error) {
             setError(getApiErrorMessage(error));
 
-            console.error("Verify email failed", {
+            console.error("Verify email failed:", {
                 status: error?.response?.status,
                 code: error?.response?.data?.code,
-                requestId: error?.response?.data?.requestId,
             });
+
         } finally {
             setLoading(false);
         }
