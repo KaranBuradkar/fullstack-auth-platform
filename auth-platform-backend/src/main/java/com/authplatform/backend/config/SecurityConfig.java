@@ -1,6 +1,8 @@
 package com.authplatform.backend.config;
 
 import com.authplatform.backend.common.filter.RequestIdFilter;
+import com.authplatform.backend.oauth2.OAuth2FailureHandler;
+import com.authplatform.backend.oauth2.OAuth2SuccessHandler;
 import com.authplatform.backend.security.JwtAuthFilter;
 import com.authplatform.backend.security.RestAccessDeniedHandler;
 import com.authplatform.backend.security.RestAuthenticationEntryPoint;
@@ -13,7 +15,6 @@ import org.springframework.security.config.http.SessionCreationPolicy;
 import org.springframework.security.web.SecurityFilterChain;
 import org.springframework.security.web.authentication.UsernamePasswordAuthenticationFilter;
 import org.springframework.web.cors.CorsConfigurationSource;
-import org.springframework.web.servlet.HandlerExceptionResolver;
 
 @Configuration
 public class SecurityConfig {
@@ -23,18 +24,24 @@ public class SecurityConfig {
     private final RestAccessDeniedHandler restAccessDeniedHandler;
     private final RestAuthenticationEntryPoint restAuthenticationEntryPoint;
     private final CorsConfigurationSource corsConfigurationSource;
+    private final OAuth2SuccessHandler oAuth2SuccessHandler;
+    private final OAuth2FailureHandler oAuth2FailureHandler;
 
     public SecurityConfig(
-            HandlerExceptionResolver handlerExceptionResolver,
             RestAuthenticationEntryPoint restAuthenticationEntryPoint,
             RestAccessDeniedHandler restAccessDeniedHandler,
-            JwtAuthFilter jwtAuthFilter, RequestIdFilter requestIdFilter, CorsConfigurationSource corsConfigurationSource
+            JwtAuthFilter jwtAuthFilter, RequestIdFilter requestIdFilter,
+            CorsConfigurationSource corsConfigurationSource,
+            OAuth2SuccessHandler oAuth2SuccessHandler,
+            OAuth2FailureHandler oAuth2FailureHandler
     ) {
         this.jwtAuthFilter = jwtAuthFilter;
         this.restAuthenticationEntryPoint = restAuthenticationEntryPoint;
         this.restAccessDeniedHandler = restAccessDeniedHandler;
         this.requestIdFilter = requestIdFilter;
         this.corsConfigurationSource = corsConfigurationSource;
+        this.oAuth2SuccessHandler = oAuth2SuccessHandler;
+        this.oAuth2FailureHandler = oAuth2FailureHandler;
     }
 
     @Bean
@@ -49,6 +56,11 @@ public class SecurityConfig {
                     req.requestMatchers(SecurityEndpoints.PUBLIC_URL_PATTERNS)
                             .permitAll()
                             .anyRequest().authenticated();
+                })
+                // OAuth2 provider success or fail
+                .oauth2Login(a -> {
+                    a.successHandler(oAuth2SuccessHandler);
+                    a.failureHandler(oAuth2FailureHandler);
                 })
                 // Generate Request ID Filter
                 .addFilterBefore(requestIdFilter, UsernamePasswordAuthenticationFilter.class)

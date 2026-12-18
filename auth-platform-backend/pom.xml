@@ -93,6 +93,12 @@
 			<scope>runtime</scope>
 		</dependency>
 
+		<!-- OAuth2 CLIENT-->
+		<dependency>
+			<groupId>org.springframework.boot</groupId>
+			<artifactId>spring-boot-starter-oauth2-client</artifactId>
+		</dependency>
+
 		<!--RESEND EMAIL-->
 		<dependency>
 			<groupId>com.resend</groupId>
