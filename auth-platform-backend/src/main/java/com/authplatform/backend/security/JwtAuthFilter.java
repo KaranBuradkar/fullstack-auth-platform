@@ -71,7 +71,7 @@ public class JwtAuthFilter extends OncePerRequestFilter {
                 throw new ApiAuthenticationException(ApiErrorCode.INVALID_TOKEN);
             }
 
-            // 5. Fetch user from repository ( Database )
+            // 5. Fetch user from repository (Database)
             User user = userRepository.findByEmail(email)
                     .orElseThrow(() -> new ApiAuthenticationException(ApiErrorCode.USER_NOT_FOUND));
 
@@ -108,12 +108,6 @@ public class JwtAuthFilter extends OncePerRequestFilter {
 
         // 8. Continue filters
         filterChain.doFilter(request, response);
-    }
-
-    private boolean canSkip(HttpServletRequest request) {
-        String uri = request.getRequestURI();
-        return uri.startsWith("/api/v1/auth/otp/email/send") ||
-                uri.startsWith("/api/v1/auth/otp/email/verify");
     }
 
     private String extractToken(HttpServletRequest request) {

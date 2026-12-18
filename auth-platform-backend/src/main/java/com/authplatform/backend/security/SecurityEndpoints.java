@@ -27,7 +27,12 @@ public final class SecurityEndpoints {
             // API documentation
             "/swagger-ui/**",
             "/swagger-ui.html",
-            "/v3/api-docs/**"
+            "/v3/api-docs/**",
+
+            // OAuth2
+            "/oauth2",
+            "/login/oauth2",
+            "/error"
     };
 
     // Endpoints that do not require JWT authentication
@@ -41,7 +46,12 @@ public final class SecurityEndpoints {
             // API documentation
             "/swagger-ui",
             "/swagger-ui/index.html",
-            "/v3/api-docs/**"
+            "/v3/api-docs/**",
+
+            // OAuth2
+            "/oauth2",
+            "/login/oauth2",
+            "/error"
     );
 
     // Endpoints that unverified users may access
@@ -59,7 +69,10 @@ public final class SecurityEndpoints {
                 uri.startsWith("/v3/api-docs") ||
                 uri.startsWith("/swagger-resources") ||
                 uri.startsWith("/webjars") ||
-                uri.startsWith("/v3/api-docs/swagger-config");
+                uri.startsWith("/v3/api-docs/swagger-config") ||
+                uri.startsWith("/oauth2") ||
+                uri.startsWith("/login/oauth2") ||
+                uri.startsWith("/error");
     }
 
     public static boolean canAccessWithoutVerifiedEmail(String uri) {
