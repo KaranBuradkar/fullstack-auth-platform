@@ -6,11 +6,13 @@ import Dashboard from "../pages/Dashboard";
 import ChangePassword from "../pages/auth/ChangePassword";
 import VerifyEmail from "../pages/auth/VerifyEmail";
 import ForgotPassword from "../pages/auth/ForgotPassword";
+import OAuthSuccess from "../pages/oauth2/OAuthSuccess";
+import OAuthFailure from "../pages/oauth2/OAuthFailure";
+import UserProfile from "../pages/user/UserProfile";
 
 import { useAuth } from "../hooks/useAuth";
 import { APP_ROUTES } from "../config/AppRouteEndpoints";
 import { UserProvider } from "../context/UserContext";
-import UserProfile from "../pages/user/UserProfile";
 
 const ProtectedRoute = ({ children }) => {
   const { isAuthenticated } = useAuth();
@@ -50,6 +52,24 @@ const AppRoutes = () => {
           element={
             <PublicRoute>
               <Register />
+            </PublicRoute>
+          }
+        />
+
+        <Route
+          path={APP_ROUTES.OAUTH2.SUCCESS}
+          element={
+            <PublicRoute>
+              <OAuthSuccess />
+            </PublicRoute>
+          }
+        />
+
+        <Route
+          path={APP_ROUTES.OAUTH2.FAILURE}
+          element={
+            <PublicRoute>
+              <OAuthFailure />
             </PublicRoute>
           }
         />

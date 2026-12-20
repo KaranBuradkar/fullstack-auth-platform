@@ -100,6 +100,10 @@ public enum ApiSuccessCode {
 
     OAUTH2_ACCOUNT_LINKED(
             "OAuth2 account linked successfully"
+    ),
+
+    OAUTH2_CODE_EXCHANGED(
+            "OAuth2 code exchanged successfully"
     );
 
     private final String message;

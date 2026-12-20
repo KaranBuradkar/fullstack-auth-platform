@@ -222,6 +222,25 @@ public enum ApiErrorCode {
     ),
 
     // =========================
+    // OAUTH2 Token
+    // =========================
+
+    USER_OAUTH2_TOKEN_NOT_FOUND(
+            HttpStatus.NOT_FOUND,
+            "User OAuth2 token not found"
+    ),
+
+    USER_OAUTH2_TOKEN_ALREADY_USED(
+            HttpStatus.IM_USED,
+            "User OAuth2 token already used"
+    ),
+
+    USER_OAUTH2_TOKEN_EXPIRED(
+            HttpStatus.UNPROCESSABLE_ENTITY,
+            "User OAuth2 token expired"
+    ),
+
+    // =========================
     // Resource
     // =========================
 

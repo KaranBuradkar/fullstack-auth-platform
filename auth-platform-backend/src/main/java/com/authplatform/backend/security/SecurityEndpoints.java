@@ -9,6 +9,7 @@ public final class SecurityEndpoints {
     }
 
     public static final String AUTH_BASE = "/api/v1/auth";
+    public static final String OAUTH2_BASE = "/api/v1/oauth2";
 
     // Public endpoints in Spring Security
     public static final String[] PUBLIC_URL_PATTERNS = {
@@ -32,7 +33,8 @@ public final class SecurityEndpoints {
             // OAuth2
             "/oauth2",
             "/login/oauth2",
-            "/error"
+            "/error",
+            OAUTH2_BASE + "/exchange"
     };
 
     // Endpoints that do not require JWT authentication
@@ -51,7 +53,8 @@ public final class SecurityEndpoints {
             // OAuth2
             "/oauth2",
             "/login/oauth2",
-            "/error"
+            "/error",
+            OAUTH2_BASE + "/exchange"
     );
 
     // Endpoints that unverified users may access
