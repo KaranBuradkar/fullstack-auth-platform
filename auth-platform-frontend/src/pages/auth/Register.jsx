@@ -8,6 +8,7 @@ import { authService } from "../../services/authService";
 import { tokenStorage } from "../../utils/storage";
 import { tokenSessionStorage } from "../../utils/SessionStorage";
 import { getApiErrorMessage } from '../../utils/apiError';
+import OAuth2 from '../oauth2/OAuth2'
 
 const Register = () => {
   const { accessToken, setAccessToken, refreshToken, setRefreshToken } = useAuth();
@@ -103,12 +104,18 @@ const Register = () => {
     }
   };
 
+  
   return (
-    <div className="min-h-screen flex items-center justify-center bg-gray-100 px-4">
+    <div className="min-h-screen flex items-center justify-center bg-gray-100 px-4 py-8">
       <div className="w-full max-w-md rounded-2xl bg-white p-8 shadow-lg">
-        <h1 className="mb-6 text-center text-3xl font-bold text-gray-800">
+
+        <h1 className="mb-2 text-center text-3xl font-bold text-gray-800">
           Create Account
         </h1>
+
+        <p className="mb-6 text-center text-sm text-gray-500">
+          Get started by creating your account
+        </p>
 
         {error && (
           <div
@@ -121,14 +128,16 @@ const Register = () => {
         )}
 
         <form onSubmit={handleSubmit} className="space-y-4">
+
           <input
             type="text"
             name="fullName"
             placeholder="Full Name"
             value={form.fullName}
             onChange={handleChange}
-            className="w-full rounded-lg border border-gray-300 px-4 py-3 text-gray-800 
-            outline-none transition focus:border-blue-500 focus:ring-2 focus:ring-blue-200"
+            required
+            autoComplete="name"
+            className="w-full rounded-lg border border-gray-300 px-4 py-3 text-gray-800 outline-none transition focus:border-blue-500 focus:ring-2 focus:ring-blue-200"
           />
 
           <input
@@ -137,8 +146,9 @@ const Register = () => {
             placeholder="Email"
             value={form.email}
             onChange={handleChange}
-            className="w-full rounded-lg border border-gray-300 px-4 py-3 text-gray-800 
-            outline-none transition focus:border-blue-500 focus:ring-2 focus:ring-blue-200"
+            required
+            autoComplete="email"
+            className="w-full rounded-lg border border-gray-300 px-4 py-3 text-gray-800 outline-none transition focus:border-blue-500 focus:ring-2 focus:ring-blue-200"
           />
 
           <input
@@ -147,20 +157,33 @@ const Register = () => {
             placeholder="Password"
             value={form.password}
             onChange={handleChange}
-            className="w-full rounded-lg border border-gray-300 px-4 py-3 text-gray-800 
-            outline-none transition focus:border-blue-500 focus:ring-2 focus:ring-blue-200"
+            required
+            autoComplete="new-password"
+            className="w-full rounded-lg border border-gray-300 px-4 py-3 text-gray-800 outline-none transition focus:border-blue-500 focus:ring-2 focus:ring-blue-200"
           />
 
           <button
             type="submit"
             disabled={loading}
-            className="w-full rounded-lg bg-blue-600 px-4 py-3 font-semibold text-white 
-            transition hover:bg-blue-700 disabled:cursor-not-allowed disabled:opacity-60"
+            className="w-full rounded-lg bg-blue-600 px-4 py-3 font-semibold text-white transition hover:bg-blue-700 disabled:cursor-not-allowed disabled:opacity-60"
           >
-            {loading ? "Creating..." : "Register"}
+            {loading ? "Creating..." : "Create Account"}
           </button>
         </form>
 
+        {/* Divider */}
+        <div className="my-6 flex items-center gap-3">
+          <div className="h-px flex-1 bg-gray-200" />
+          <span className="text-xs font-medium text-gray-400">
+            OR SIGN UP WITH
+          </span>
+          <div className="h-px flex-1 bg-gray-200" />
+        </div>
+
+        {/* Google Registration */}
+        <OAuth2 />
+
+        {/* Login Link */}
         <p className="mt-6 text-center text-sm text-gray-600">
           Already have an account?{" "}
           <Link
@@ -170,6 +193,7 @@ const Register = () => {
             Login
           </Link>
         </p>
+
       </div>
     </div>
   );

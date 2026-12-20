@@ -36,25 +36,6 @@ public class OAuth2FailureHandler implements AuthenticationFailureHandler {
     ) throws IOException {
         log.error("Authentification Failed", exception);
 
-        ApiErrorCode code = ApiErrorCode.OAUTH2_AUTHENTICATION_FAILED;
-
-        // Create AuthResponse
-        ApiResponse<Void> error = ApiResponse.error(
-                code.status().value(),
-                code.name(),
-                code.message(),
-                null,
-                request.getRequestURI(),
-                request.getRequestId()
-        );
-
-        // Return JSON response
-        response.setStatus(HttpServletResponse.SC_OK);
-        response.setContentType(MediaType.APPLICATION_JSON_VALUE);
-        response.setCharacterEncoding("UTF-8");
-
-        objectMapper.writeValue(response.getWriter(), error);
-
         response.sendRedirect(
                 frontendProperties.url() +
                         "/oauth2/failure?error=oauth_failed"

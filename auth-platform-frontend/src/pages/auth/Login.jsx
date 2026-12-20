@@ -8,6 +8,7 @@ import { APP_ROUTES } from "../../config/AppRouteEndpoints";
 import { tokenStorage } from "../../utils/storage";
 import { tokenSessionStorage } from "../../utils/SessionStorage";
 import { getApiErrorMessage } from '../../utils/apiError';
+import OAuth2 from "../oauth2/OAuth2";
 
 const Login = () => {
 
@@ -160,6 +161,19 @@ const Login = () => {
           </button>
         </form>
 
+        {/* Divider */}
+        <div className="my-6 flex items-center gap-3">
+          <div className="h-px flex-1 bg-gray-200" />
+          <span className="text-xs font-medium text-gray-400">
+            OR CONTINUE WITH
+          </span>
+          <div className="h-px flex-1 bg-gray-200" />
+        </div>
+
+        {/* Google Login */}
+        <OAuth2 />
+
+        {/* Register */}
         <p className="mt-6 text-center text-sm text-gray-600">
           Don't have an account?{" "}
           <Link

@@ -29,7 +29,7 @@ public class User  implements UserDetails {
     @Column(name = "email", unique = true, nullable = false, length = 150)
     private String email;
 
-    @Column(name = "password", nullable = false, length = 150)
+    @Column(name = "password", length = 150)
     private String password;
 
     @Enumerated(value = EnumType.STRING)

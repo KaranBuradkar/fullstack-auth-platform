@@ -10,6 +10,12 @@ export const APP_ROUTES = {
         FORGOT_PASSWORD: "/forgot-password"
     },
 
+    // OAuth2 related routes
+    OAUTH2: {
+        SUCCESS: "/oauth2/success",
+        FAILURE: "/oauth2/failure"
+    },
+
     // User details and personalizations
     USER: {
         PROFILE: "/profile",

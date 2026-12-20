@@ -92,4 +92,7 @@ public class JwtService {
         return generateToken(user, jwtProperties.refreshTokenExpiration());
     }
 
+    public String generateOAuth2Code(User user) {
+        return generateToken(user, jwtProperties.oauth2TokenExpiration());
+    }
 }
