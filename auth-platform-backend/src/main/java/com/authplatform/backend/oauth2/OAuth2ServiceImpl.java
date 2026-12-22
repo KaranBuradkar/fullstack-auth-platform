@@ -6,10 +6,7 @@ import com.authplatform.backend.dto.response.AuthResponse;
 import com.authplatform.backend.entity.User;
 import com.authplatform.backend.entity.UserOAuthToken;
 import com.authplatform.backend.entity.UserToken;
-import com.authplatform.backend.exception.UserNotFoundException;
-import com.authplatform.backend.exception.UserOAuthTokenAlreadyUsed;
-import com.authplatform.backend.exception.UserOAuthTokenNotFound;
-import com.authplatform.backend.exception.UserTokenNotFoundException;
+import com.authplatform.backend.exception.*;
 import com.authplatform.backend.mapper.UserMapper;
 import com.authplatform.backend.repository.UserOAuthTokenRepository;
 import com.authplatform.backend.repository.UserRepository;
@@ -49,6 +46,12 @@ public class OAuth2ServiceImpl implements OAuth2Service{
     @Transactional
     @Override
     public AuthResponse exchangeCode(OAuth2CodeExchangeRequest request) {
+
+        // validate is real
+        if (!jwtService.isValidAndNotExpiredToken(request.authCode())) {
+            log.warn("OAuth2 code is invalid or expired");
+            throw new OAuth2ExchangeCodeInvalidException();
+        }
 
         // 1. Fetch oauth2 token
         UserOAuthToken userOAuthToken = userOAuthTokenRepository

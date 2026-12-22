@@ -216,6 +216,11 @@ public enum ApiErrorCode {
             "The OAuth2 provider did not provide an email address"
     ),
 
+    INVALID_OAUTH2_EXCHANGE_CODE(
+            HttpStatus.UNPROCESSABLE_CONTENT,
+            "The OAuth2 exchange code is invalid"
+    ),
+
     OAUTH2_ACCOUNT_LINK_FAILED(
             HttpStatus.CONFLICT,
             "The OAuth2 account could not be linked"
@@ -257,6 +262,16 @@ public enum ApiErrorCode {
     // =========================
     // Request / Rate Limiting
     // =========================
+
+    UNSUPPORTED_REQUEST_MEDIA(
+            HttpStatus.UNSUPPORTED_MEDIA_TYPE,
+            "Unsupported media type passed"
+    ),
+
+    NO_API_HANDLER_FOUND(
+            HttpStatus.NOT_FOUND,
+            "No api handler found to handle this request"
+    ),
 
     TOO_MANY_REQUESTS(
             HttpStatus.TOO_MANY_REQUESTS,
