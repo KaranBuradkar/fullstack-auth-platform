@@ -14,9 +14,11 @@ import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.http.converter.HttpMessageNotReadableException;
 import org.springframework.security.core.AuthenticationException;
+import org.springframework.web.HttpMediaTypeNotSupportedException;
 import org.springframework.web.bind.MethodArgumentNotValidException;
 import org.springframework.web.bind.annotation.ExceptionHandler;
 import org.springframework.web.bind.annotation.RestControllerAdvice;
+import org.springframework.web.servlet.NoHandlerFoundException;
 import org.springframework.web.servlet.resource.NoResourceFoundException;
 
 import java.util.List;
@@ -142,7 +144,16 @@ public class GlobalExceptionHandler {
         if (ex instanceof NoResourceFoundException){
             code = ApiErrorCode.RESOURCE_NOT_FOUND;
         }
+        else if (ex instanceof HttpMediaTypeNotSupportedException){
+            code = ApiErrorCode.UNSUPPORTED_REQUEST_MEDIA;
+        }
+        else if (ex instanceof NoHandlerFoundException){
+            code = ApiErrorCode.NO_API_HANDLER_FOUND;
+        }
 
+        log.error("request: {} {}, exception: {}, requestId: {}, error_code: {}, status: {}",
+                request.getMethod(), request.getRequestURI(), ex.getRootCause().getClass().getName(),
+                request.getRequestId(), code.name(), code.status());
         return buildErrorResponse(code, null);
     }
 
