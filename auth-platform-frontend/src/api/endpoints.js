@@ -9,7 +9,7 @@ export const API_ENDPOINTS = {
     AUTH: {
         LOGIN: "/api/v1/auth/login",
         REGISTER: "/api/v1/auth/register",
-        REFRESH: "/api/v1/auth/refresh",
+        REFRESH_TOKEN: "/api/v1/auth/refresh",
         LOGOUT: "/api/v1/auth/logout",
         SEND_EMAIL_OTP: "/api/v1/auth/otp/email/send",
         VERIFY_EMAIL_OTP: "/api/v1/auth/otp/email/verify",

@@ -6,7 +6,7 @@ import { tokenStorage } from "../utils/storage";
 import { useAuth } from "../hooks/useAuth";
 
 const Dashboard = () => {
-    const { accessToken, refreshToken, setAccessToken, setRefreshToken } = useAuth();
+    const { accessToken, setAuthTokens } = useAuth();
     const navigate = useNavigate();
 
     // Handle logout operation
@@ -32,46 +32,32 @@ const Dashboard = () => {
             tokenStorage.clear();
     
             setAccessToken(null);
-            setRefreshToken(null);
     
             console.log("User tokens clear successfully from browser!");
         }
     };
 
-    const handleRefreshToken = async () => {
+    // const handleRefreshToken = async () => {
         
-        try {
-            const currentRefreshToken = tokenStorage.getRefreshToken();      
-        
-            if (!currentRefreshToken) {
-                console.log("Refresh token is not available");
-                throw new Error("Refresh token not found");
-            }
+    //     try {
     
-            const response = await authService.refreshToken({
-                refreshToken: currentRefreshToken,
-            });
+    //         const response = await authService.refreshToken();
     
-            const newAccessToken = response.data.accessToken;
-            const newRefreshToken = response.data.refreshToken;
+    //         const newAccessToken = response.data.accessToken;
     
-            tokenStorage.setAccessToken(newAccessToken);
-            tokenStorage.setRefreshToken(newRefreshToken);
-    
-            setAccessToken(newAccessToken);
-            setRefreshToken(newRefreshToken);
+    //         setAuthTokens(newAccessToken);
 
-        } catch (error) {
-            // setError(getApiErrorMessage(error));
+    //     } catch (error) {
+    //         // setError(getApiErrorMessage(error));
 
-            console.error("Refresh token failed", {
-                status: error?.response?.status,
-                code: error?.response?.data?.code,
-                requestId: error?.response?.data?.requestId,
-            });
-            handleLogout();
-        }
-    };
+    //         console.error("Refresh token failed", {
+    //             status: error?.response?.status,
+    //             code: error?.response?.data?.code,
+    //             requestId: error?.response?.data?.requestId,
+    //         });
+    //         handleLogout();
+    //     }
+    // };
 
     const handleChangePassword = () => {
         navigate(APP_ROUTES.AUTH.CHANGE_PASSWORD);
@@ -196,6 +182,7 @@ const Dashboard = () => {
                             </button>
 
                             {/* Refresh Token */}
+                            {/*
                             <button
                                 type="button"
                                 onClick={handleRefreshToken}
@@ -245,6 +232,7 @@ const Dashboard = () => {
                                     />
                                 </svg>
                             </button>
+                            */}
 
                             {/* Change Password */}
                             <button

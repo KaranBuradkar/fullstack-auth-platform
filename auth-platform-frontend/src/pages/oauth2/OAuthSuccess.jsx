@@ -30,14 +30,13 @@ export default function OAuthSuccess() {
         const data = response.data;
 
         const accessToken = data.accessToken;
-        const refreshToken = data.refreshToken;
         
-        if (!accessToken || !refreshToken) {
+        if (!accessToken) {
           navigate(`${APP_ROUTES.OAUTH2.FAILURE}?error=invalid_token`, { replace: true });
           return;
         }
 
-        setAuthTokens(accessToken, refreshToken);
+        setAuthTokens(accessToken);
         navigate("/dashboard", { replace: true });
       } catch (error) {
         console.error("Error during OAuth2 token exchange:", error);

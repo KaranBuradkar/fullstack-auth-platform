@@ -11,7 +11,7 @@ import { getApiErrorMessage } from '../../utils/apiError';
 import OAuth2 from '../oauth2/OAuth2'
 
 const Register = () => {
-  const { accessToken, setAccessToken, refreshToken, setRefreshToken } = useAuth();
+  const { accessToken, setAuthTokens} = useAuth();
   const { user, setUser } = useUser();
   const navigate = useNavigate();
 
@@ -62,7 +62,6 @@ const Register = () => {
       // Validate the minimum expected response shape
       if (
         typeof data.accessToken !== "string" ||
-        typeof data.refreshToken !== "string" ||
         typeof data.email !== "string"
       ) {
         throw new Error("Invalid registration response");
@@ -78,11 +77,7 @@ const Register = () => {
       };
 
       // Save authentication tokens
-      tokenStorage.setAccessToken(data.accessToken);
-      tokenStorage.setRefreshToken(data.refreshToken);
-
-      setAccessToken(data.accessToken);
-      setRefreshToken(data.refreshToken);
+      setAuthTokens(data.accessToken);
 
       // Save session for do not loss for verification
       tokenSessionStorage.saveUserEmail(data.email);

@@ -12,7 +12,7 @@ import OAuth2 from "../oauth2/OAuth2";
 
 const Login = () => {
 
-  const { accessToken, refreshToken, setAccessToken, setRefreshToken } = useAuth();
+  const { accessToken, setAuthTokens } = useAuth();
   const { user, setUser } = useUser();
   const navigate = useNavigate();
 
@@ -57,7 +57,6 @@ const Login = () => {
       // Validate the minimum expected response shape
       if (
         typeof data.accessToken !== "string" ||
-        typeof data.refreshToken !== "string" ||
         typeof data.email !== "string"
       ) {
         throw new Error("Invalid registration response");
@@ -73,11 +72,7 @@ const Login = () => {
       };
 
       // Save authentication tokens
-      tokenStorage.setAccessToken(data.accessToken);
-      tokenStorage.setRefreshToken(data.refreshToken);
-
-      setAccessToken(data.accessToken);
-      setRefreshToken(data.refreshToken);
+      setAuthTokens(data.accessToken);
 
       // Save session for do not loss for verification
       tokenSessionStorage.saveUserEmail(data.email);
