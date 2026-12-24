@@ -26,6 +26,7 @@ import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
 
 import org.springframework.http.MediaType;
+import org.springframework.mock.web.MockHttpServletResponse;
 import org.springframework.security.authentication.BadCredentialsException;
 import org.springframework.security.authentication.DisabledException;
 import org.springframework.security.authentication.LockedException;
@@ -56,6 +57,9 @@ public class AuthControllerTest {
     private MockHttpServletRequest request;
 
     @Mock
+    private MockHttpServletResponse response;
+
+    @Mock
     private GlobalExceptionHandler globalExceptionHandler;
 
     @InjectMocks
@@ -68,7 +72,7 @@ public class AuthControllerTest {
 
         request = new MockHttpServletRequest();
 
-        authController = new AuthController(authService, request);
+        authController = new AuthController(authService, request, response);
 
         globalExceptionHandler = new GlobalExceptionHandler(request);
 
@@ -724,7 +728,7 @@ public class AuthControllerTest {
                     .refreshToken(VALID_REFRESH_TOKEN);
         }
 
-        // 2. Verify correct refresh token passed to service
+        // 2. Verify the correct refresh token passed to service
 
         @Test
         @DisplayName("Should pass correct refresh token to AuthService")

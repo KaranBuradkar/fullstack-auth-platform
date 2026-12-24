@@ -3,7 +3,7 @@ package com.authplatform.backend.service;
 import com.authplatform.backend.dto.request.ChangePasswordRequest;
 import com.authplatform.backend.dto.request.ForgotPasswordRequest;
 import com.authplatform.backend.dto.request.ResetPasswordRequest;
-import com.authplatform.backend.dto.response.UserTokenResponse;
+import com.authplatform.backend.dto.response.UserTokens;
 
 public interface PasswordService {
 
@@ -11,5 +11,5 @@ public interface PasswordService {
 
     void resetPassword(ResetPasswordRequest request);
 
-    UserTokenResponse changePassword(ChangePasswordRequest request);
+    UserTokens changePassword(ChangePasswordRequest request);
 }

@@ -4,6 +4,7 @@ import com.authplatform.backend.common.exception.*;
 import com.authplatform.backend.common.response.ApiErrorCode;
 import com.authplatform.backend.common.service.email.EmailService;
 import com.authplatform.backend.dto.response.UserTokenResponse;
+import com.authplatform.backend.dto.response.UserTokens;
 import com.authplatform.backend.entity.UserOTP;
 import com.authplatform.backend.entity.UserToken;
 import com.authplatform.backend.exception.UserTokenNotFoundException;
@@ -140,7 +141,7 @@ public class PasswordServiceImpl implements PasswordService {
 
     @Transactional
     @Override
-    public UserTokenResponse changePassword(ChangePasswordRequest request) {
+    public UserTokens changePassword(ChangePasswordRequest request) {
 
         // 1. Get current user
         Authentication authentication = SecurityContextHolder.getContext()
@@ -154,7 +155,7 @@ public class PasswordServiceImpl implements PasswordService {
         User user = userRepository.findByEmail(email)
                 .orElseThrow(UserNotFoundException::new);
 
-        // 3. Verify current password
+        // 3. Verify the current password
         if(!passwordEncoder.matches(request.currentPassword(), user.getPassword())) {
             throw new BadRequestException("Current password is incorrect");
         }
@@ -184,7 +185,7 @@ public class PasswordServiceImpl implements PasswordService {
 
         UserToken updatedUserToken = userTokenRepository.save(userToken);
 
-        return new UserTokenResponse(
+        return new UserTokens(
                 accessToken,
                 updatedUserToken.getRefreshToken(),
                 updatedUserToken.getExpiryDate()

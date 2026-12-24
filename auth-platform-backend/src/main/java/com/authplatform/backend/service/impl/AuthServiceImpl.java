@@ -7,7 +7,7 @@ import com.authplatform.backend.common.response.ApiErrorCode;
 import com.authplatform.backend.dto.request.LoginRequest;
 import com.authplatform.backend.dto.request.RegisterRequest;
 import com.authplatform.backend.dto.response.AuthResponse;
-import com.authplatform.backend.dto.response.UserTokenResponse;
+import com.authplatform.backend.dto.response.UserTokens;
 import com.authplatform.backend.entity.User;
 import com.authplatform.backend.entity.UserToken;
 import com.authplatform.backend.exception.UserAlreadyExistsException;
@@ -17,6 +17,7 @@ import com.authplatform.backend.repository.UserRepository;
 import com.authplatform.backend.repository.UserTokenRepository;
 import com.authplatform.backend.security.JwtService;
 import com.authplatform.backend.service.AuthService;
+import com.authplatform.backend.service.RefreshTokenService;
 import jakarta.transaction.Transactional;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -39,6 +40,7 @@ public class AuthServiceImpl implements AuthService {
     private final JwtService jwtService;
     private final AuthenticationManager authenticationManager;
     private final UserTokenRepository userTokenRepository;
+    private final RefreshTokenService refreshTokenService;
 
     public AuthServiceImpl(
             UserRepository userRepository,
@@ -46,13 +48,16 @@ public class AuthServiceImpl implements AuthService {
             PasswordEncoder passwordEncoder,
             JwtService jwtService,
             AuthenticationManager authenticationManager,
-            UserTokenRepository userTokenRepository) {
+            UserTokenRepository userTokenRepository,
+            RefreshTokenService refreshTokenService
+    ) {
         this.userRepository = userRepository;
         this.userMapper = userMapper;
         this.passwordEncoder = passwordEncoder;
         this.jwtService = jwtService;
         this.authenticationManager = authenticationManager;
         this.userTokenRepository = userTokenRepository;
+        this.refreshTokenService = refreshTokenService;
     }
 
     @Transactional
@@ -163,38 +168,8 @@ public class AuthServiceImpl implements AuthService {
 
     @Transactional
     @Override
-    public UserTokenResponse refreshToken(String token) {
-
-        log.atInfo()
-                .addKeyValue("event", "USER_REFRESH_TOKEN")
-                .log("User Refresh token started");
-
-        // 1. Verify userToken already exist
-        UserToken userToken = verifyRefreshToken(token);
-
-        // 2. Fetch User
-        User user = userToken.getUser();
-
-        // 3. Generate Resource of UserToken
-        String accessToken = jwtService.generateAccessToken(user);
-        String refreshToken = jwtService.generateNewRefreshToken(user);
-        Instant expiryDate = jwtService.getExpiry(refreshToken).toInstant();
-
-        // 4. Save User Refresh Token
-        userToken.setRefreshToken(refreshToken);
-        userToken.setExpiryDate(expiryDate);
-        userToken.setRevoked(false);
-        UserToken saveUserToken = userTokenRepository.save(userToken);
-
-        log.atInfo()
-                .addKeyValue("event", "USER_REFRESH_TOKEN")
-                .log("User Refresh token complete");
-
-        return new UserTokenResponse(
-                accessToken,
-                saveUserToken.getRefreshToken(),
-                saveUserToken.getExpiryDate()
-        );
+    public UserTokens refreshToken(String currentRefreshToken) {
+        return refreshTokenService.rotate(currentRefreshToken);
     }
 
     @Override
