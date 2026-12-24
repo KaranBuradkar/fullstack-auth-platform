@@ -57,6 +57,16 @@ public enum ApiErrorCode {
             "Authentication token is missing"
     ),
 
+    REFRESH_TOKEN_MISSING(
+            HttpStatus.UNAUTHORIZED,
+            "Refresh token missing"
+    ),
+
+    REFRESH_TOKEN_EMPTY(
+            HttpStatus.UNAUTHORIZED,
+            "Refresh token empty"
+    ),
+
     REFRESH_TOKEN_INVALID(
             HttpStatus.UNAUTHORIZED,
             "The refresh token is invalid"

@@ -17,8 +17,8 @@ export const authService = {
     },
 
     // Update user refresh token
-    async refreshToken(payload) {
-        const response = await axiosClient.post(API_ENDPOINTS.AUTH.REFRESH, payload);
+    async refreshToken() {
+        const response = await axiosClient.post(API_ENDPOINTS.AUTH.REFRESH_TOKEN);
         return response.data;
     },
 

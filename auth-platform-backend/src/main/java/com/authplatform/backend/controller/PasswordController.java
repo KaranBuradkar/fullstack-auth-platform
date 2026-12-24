@@ -8,6 +8,7 @@ import com.authplatform.backend.dto.request.ChangePasswordRequest;
 import com.authplatform.backend.dto.request.ForgotPasswordRequest;
 import com.authplatform.backend.dto.request.ResetPasswordRequest;
 import com.authplatform.backend.dto.response.UserTokenResponse;
+import com.authplatform.backend.dto.response.UserTokens;
 import com.authplatform.backend.service.PasswordService;
 
 import io.swagger.v3.oas.annotations.Operation;
@@ -18,11 +19,16 @@ import io.swagger.v3.oas.annotations.media.Schema;
 import io.swagger.v3.oas.annotations.security.SecurityRequirement;
 
 import jakarta.servlet.http.HttpServletRequest;
+import jakarta.servlet.http.HttpServletResponse;
 import jakarta.validation.Valid;
 
+import org.springframework.http.HttpHeaders;
 import org.springframework.http.HttpStatus;
+import org.springframework.http.ResponseCookie;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
+
+import java.time.Duration;
 
 @Tag(
         name = "Password Management",
@@ -228,14 +234,35 @@ public class PasswordController extends BaseController {
     })
     @PostMapping("/change")
     public ResponseEntity<ApiResponse<UserTokenResponse>> changePassword(
-            @Valid @RequestBody ChangePasswordRequest request
+            @Valid @RequestBody ChangePasswordRequest request,
+            HttpServletResponse httpServletResponse
     ) {
-        UserTokenResponse response = passwordService.changePassword(request);
+        UserTokens userTokens = passwordService.changePassword(request);
 
-        return buildResponse(
-                ApiSuccessCode.PASSWORD_CHANGED,
-                response,
-                HttpStatus.OK
+        ResponseEntity<ApiResponse<UserTokenResponse>> responseEntity =
+                buildResponse(
+                        ApiSuccessCode.PASSWORD_CHANGED,
+                        new UserTokenResponse(
+                                userTokens.accessToken(),
+                                userTokens.expiryDate()
+                        ),
+                        HttpStatus.OK
+                );
+
+        ResponseCookie cookie = ResponseCookie
+                .from("refreshToken", userTokens.refreshToken())
+                .httpOnly(true)
+                .secure(true)
+                .sameSite("Lax")
+                .path("/api/auth")
+                .maxAge(Duration.ofDays(7))
+                .build();
+
+        httpServletResponse.addHeader(
+                HttpHeaders.SET_COOKIE,
+                cookie.toString()
         );
+
+        return responseEntity;
     }
 }

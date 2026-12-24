@@ -4,10 +4,12 @@ import com.authplatform.backend.common.controller.BaseController;
 import com.authplatform.backend.common.response.ApiResponse;
 import com.authplatform.backend.common.response.ApiSuccessCode;
 import com.authplatform.backend.dto.request.LoginRequest;
-import com.authplatform.backend.dto.request.RefreshTokenRequest;
 import com.authplatform.backend.dto.request.RegisterRequest;
 import com.authplatform.backend.dto.response.AuthResponse;
 import com.authplatform.backend.dto.response.UserTokenResponse;
+import com.authplatform.backend.dto.response.UserTokens;
+import com.authplatform.backend.exception.RefreshTokenEmptyException;
+import com.authplatform.backend.exception.RefreshTokenMissingException;
 import com.authplatform.backend.service.AuthService;
 
 import io.swagger.v3.oas.annotations.Operation;
@@ -19,12 +21,19 @@ import io.swagger.v3.oas.annotations.media.Content;
 import io.swagger.v3.oas.annotations.media.Schema;
 
 import jakarta.servlet.http.HttpServletRequest;
+import jakarta.servlet.http.HttpServletResponse;
 import jakarta.validation.Valid;
 
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
+import org.springframework.http.HttpHeaders;
 import org.springframework.http.HttpStatus;
+import org.springframework.http.ResponseCookie;
 import org.springframework.http.ResponseEntity;
 import org.springframework.security.core.Authentication;
 import org.springframework.web.bind.annotation.*;
+
+import java.time.Duration;
 
 @Tag(
         name = "Authentication",
@@ -38,14 +47,18 @@ import org.springframework.web.bind.annotation.*;
 @RequestMapping("/api/v1/auth")
 public class AuthController extends BaseController {
 
+    private static final Logger log = LoggerFactory.getLogger(AuthController.class);
     private final AuthService authService;
+    private final HttpServletResponse httpServletResponse;
 
     public AuthController(
             AuthService authService,
-            HttpServletRequest request
+            HttpServletRequest request,
+            HttpServletResponse httpServletResponse
     ) {
         super(request);
         this.authService = authService;
+        this.httpServletResponse = httpServletResponse;
     }
 
     // ================= REGISTER =================
@@ -99,13 +112,30 @@ public class AuthController extends BaseController {
     public ResponseEntity<ApiResponse<AuthResponse>> register(
             @RequestBody @Valid RegisterRequest request
     ) {
-        AuthResponse response = authService.register(request);
+        AuthResponse authResponse = authService.register(request);
 
-        return buildResponse(
-                ApiSuccessCode.USER_REGISTERED,
-                response,
-                HttpStatus.CREATED
+        ResponseEntity<ApiResponse<AuthResponse>> responseEntity =
+                buildResponse(
+                        ApiSuccessCode.USER_REGISTERED,
+                        authResponse,
+                        HttpStatus.OK
+                );
+
+        ResponseCookie cookie = ResponseCookie
+                .from("refreshToken", authResponse.refreshToken())
+                .httpOnly(true)
+                .secure(true)
+                .sameSite("Lax")
+                .path("/api/v1/auth")
+                .maxAge(Duration.ofDays(7))
+                .build();
+
+        httpServletResponse.addHeader(
+                HttpHeaders.SET_COOKIE,
+                cookie.toString()
         );
+
+        return responseEntity;
     }
 
     // ================= LOGIN =================
@@ -158,13 +188,30 @@ public class AuthController extends BaseController {
     public ResponseEntity<ApiResponse<AuthResponse>> login(
             @RequestBody @Valid LoginRequest request
     ) {
-        AuthResponse response = authService.login(request);
+        AuthResponse authResponse = authService.login(request);
 
-        return buildResponse(
-                ApiSuccessCode.LOGIN_SUCCESS,
-                response,
-                HttpStatus.OK
+        ResponseEntity<ApiResponse<AuthResponse>> responseEntity =
+                buildResponse(
+                        ApiSuccessCode.LOGIN_SUCCESS,
+                        authResponse,
+                        HttpStatus.OK
+                );
+
+        ResponseCookie cookie = ResponseCookie
+                .from("refreshToken", authResponse.refreshToken())
+                .httpOnly(true)
+                .secure(true)
+                .sameSite("Lax")
+                .path("/api/v1/auth")
+                .maxAge(Duration.ofDays(7))
+                .build();
+
+        httpServletResponse.addHeader(
+                HttpHeaders.SET_COOKIE,
+                cookie.toString()
         );
+
+        return responseEntity;
     }
 
     // ================= REFRESH TOKEN =================
@@ -216,16 +263,48 @@ public class AuthController extends BaseController {
     })
     @PostMapping("/refresh")
     public ResponseEntity<ApiResponse<UserTokenResponse>> refreshToken(
-            @RequestBody @Valid RefreshTokenRequest request
+            @CookieValue(
+                    name = "refreshToken", 
+                    required = false
+            ) 
+            String refreshToken
     ) {
-        UserTokenResponse response =
-                authService.refreshToken(request.refreshToken());
 
-        return buildResponse(
-                ApiSuccessCode.TOKEN_REFRESHED,
-                response,
-                HttpStatus.OK
+        if (refreshToken == null) {
+            throw new RefreshTokenMissingException();
+        }
+        else if (refreshToken.isBlank()) {
+            throw new RefreshTokenEmptyException();
+        }
+
+        UserTokens userTokens =
+                authService.refreshToken(refreshToken);
+
+        ResponseEntity<ApiResponse<UserTokenResponse>> responseEntity =
+                buildResponse(
+                        ApiSuccessCode.TOKEN_REFRESHED,
+                        new UserTokenResponse(
+                                userTokens.accessToken(),
+                                userTokens.expiryDate()
+                        ),
+                        HttpStatus.OK
+                );
+
+        ResponseCookie cookie = ResponseCookie
+                .from("refreshToken", userTokens.refreshToken())
+                .httpOnly(true)
+                .secure(true)
+                .sameSite("Lax")
+                .path("/api/auth")
+                .maxAge(Duration.ofDays(7))
+                .build();
+
+        httpServletResponse.addHeader(
+                HttpHeaders.SET_COOKIE,
+                cookie.toString()
         );
+
+        return responseEntity;
     }
 
     // ================= LOGOUT =================

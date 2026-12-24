@@ -16,6 +16,7 @@ const axiosClient = axios.create({
   headers: {
     "Content-Type": "application/json",
   },
+  withCredentials: true, // Include cookies in requests
 });
 
 // --------------------------------------------------
@@ -50,37 +51,55 @@ axiosClient.interceptors.request.use(
 // --------------------------------------------------
 
 const refreshTokens = async () => {
-  const oldRefreshToken = tokenStorage.getRefreshToken();
+  // const oldRefreshToken = tokenStorage.getRefreshToken();
 
-  // Refresh token is required to obtain new tokens.
-  if (!oldRefreshToken) {
-    throw new Error("Refresh token not found");
-  }
+  // // Refresh token is required to obtain new tokens.
+  // if (!oldRefreshToken) {
+  //   throw new Error("Refresh token not found");
+  // }
 
-  // Call refresh API using a separate Axios instance.
-  const response = await authService.refreshToken({
-    refreshToken: oldRefreshToken,
-  });
+  // // Call refresh API using a separate Axios instance.
+  // const response = await authService.refreshToken({
+  //   refreshToken: oldRefreshToken,
+  // });
 
-  // Extract response according to your ApiResponse structure.
+  // // Extract response according to your ApiResponse structure.
+  // const payload = response.data?.data ?? response.data;
+
+  // const newAccessToken = payload?.accessToken;
+  // const newRefreshToken = payload?.refreshToken;
+
+  // // Validate refresh response.
+  // if (!newAccessToken || !newRefreshToken) {
+  //   throw new Error("Invalid token refresh response");
+  // }
+
+  // // Save both tokens BEFORE resolving the Promise.
+  // tokenStorage.setAccessToken(newAccessToken);
+  // tokenStorage.setRefreshToken(newRefreshToken);
+
+  // // Notify React Context about updated tokens.
+  // authEvents.tokensUpdated({
+  //   accessToken: newAccessToken,
+  //   refreshToken: newRefreshToken,
+  // });
+
+  // return newAccessToken;
+
+  const response = await authService.refreshToken();
+
   const payload = response.data?.data ?? response.data;
 
   const newAccessToken = payload?.accessToken;
-  const newRefreshToken = payload?.refreshToken;
 
-  // Validate refresh response.
-  if (!newAccessToken || !newRefreshToken) {
+  if (!newAccessToken) {
     throw new Error("Invalid token refresh response");
   }
 
-  // Save both tokens BEFORE resolving the Promise.
   tokenStorage.setAccessToken(newAccessToken);
-  tokenStorage.setRefreshToken(newRefreshToken);
 
-  // Notify React Context about updated tokens.
   authEvents.tokensUpdated({
     accessToken: newAccessToken,
-    refreshToken: newRefreshToken,
   });
 
   return newAccessToken;
