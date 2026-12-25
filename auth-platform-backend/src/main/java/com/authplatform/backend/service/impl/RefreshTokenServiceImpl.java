@@ -2,7 +2,6 @@ package com.authplatform.backend.service.impl;
 
 import com.authplatform.backend.common.exception.RefreshTokenExpiredException;
 import com.authplatform.backend.common.exception.RefreshTokenRevokedException;
-import com.authplatform.backend.dto.response.UserTokenResponse;
 import com.authplatform.backend.dto.response.UserTokens;
 import com.authplatform.backend.entity.User;
 import com.authplatform.backend.entity.UserToken;

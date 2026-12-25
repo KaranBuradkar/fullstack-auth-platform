@@ -1,5 +1,6 @@
 package com.authplatform.backend.dto.request;
 
+import com.authplatform.backend.common.annotations.StrongPassword;
 import jakarta.validation.constraints.Email;
 import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.Size;
@@ -15,7 +16,7 @@ public record ResetPasswordRequest(
         String otp,
 
         @NotBlank(message = "Password is required")
-        @Size(min = 8, max = 128, message = "Password length must be between 6 to 128")
+        @StrongPassword
         String newPassword
 
 ) {

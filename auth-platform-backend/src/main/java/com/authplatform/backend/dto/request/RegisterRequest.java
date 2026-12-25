@@ -1,5 +1,6 @@
 package com.authplatform.backend.dto.request;
 
+import com.authplatform.backend.common.annotations.StrongPassword;
 import com.authplatform.backend.entity.enums.AuthProvider;
 import io.swagger.v3.oas.annotations.media.Schema;
 import jakarta.validation.constraints.Email;
@@ -32,7 +33,7 @@ public record RegisterRequest(
                 requiredMode = Schema.RequiredMode.REQUIRED
         )
         @NotBlank(message = "Password is required")
-        @Size(min = 8, max = 128, message = "Password length must be between 6 to 128")
+        @StrongPassword
         String password,
 
         @Schema(
