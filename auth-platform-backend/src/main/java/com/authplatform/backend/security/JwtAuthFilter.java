@@ -65,18 +65,25 @@ public class JwtAuthFilter extends OncePerRequestFilter {
             }
 
             // 4. Extract email from token
-            String email = jwtService.getUsernameFromToken(token);
-            if (email == null) {
-                log.warn("Invalid token signature");
-                throw new ApiAuthenticationException(ApiErrorCode.INVALID_TOKEN);
-            }
+//            String email = jwtService.getUsernameFromToken(token);
+//            if (email == null) {
+//                log.warn("Invalid token signature");
+//                throw new ApiAuthenticationException(ApiErrorCode.INVALID_TOKEN);
+//            }
+
+            Long userId = jwtService.getUserIdFromToken(token);
 
             // 5. Fetch user from repository (Database)
-            User user = userRepository.findByEmail(email)
-                    .orElseThrow(() -> new ApiAuthenticationException(ApiErrorCode.USER_NOT_FOUND));
+            User user = userRepository
+                    .findById(userId)
+                    .orElseThrow(
+                            () -> new ApiAuthenticationException(
+                                    ApiErrorCode.USER_NOT_FOUND
+                            )
+                    );
 
             // 6. Reject access if email is not verified
-            if (!user.isEmailVerified()
+            if (!user.isEmailVerified() && !user.isPhoneVerified()
                     && !SecurityEndpoints.canAccessWithoutVerifiedEmail(
                     request.getServletPath())) {
 

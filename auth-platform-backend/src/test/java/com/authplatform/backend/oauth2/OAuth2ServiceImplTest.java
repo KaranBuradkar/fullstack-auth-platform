@@ -139,7 +139,7 @@ public class OAuth2ServiceImplTest {
             when(userToken.getRefreshToken())
                     .thenReturn(REFRESH_TOKEN);
 
-            when(userToken.getExpiryDate())
+            when(userToken.getExpiryIn())
                     .thenReturn(EXPIRY);
         }
 
@@ -282,7 +282,7 @@ public class OAuth2ServiceImplTest {
 
             oauth2Service.exchangeCode(request);
 
-            verify(userToken).setExpiryDate(EXPIRY);
+            verify(userToken).setExpiryIn(EXPIRY);
         }
 
         // --------------------------------------------------

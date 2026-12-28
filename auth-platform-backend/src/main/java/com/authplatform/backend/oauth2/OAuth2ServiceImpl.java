@@ -88,11 +88,11 @@ public class OAuth2ServiceImpl implements OAuth2Service{
         UserToken userToken = userTokenRepository.findByUser(user)
                 .orElseThrow(UserTokenNotFoundException::new);
         userToken.setRefreshToken(refreshToken);
-        userToken.setExpiryDate(expiry);
+        userToken.setExpiryIn(expiry);
         UserToken updatedUserToken = userTokenRepository.save(userToken);
 
         return userMapper.toResponse(
                 user, accessToken, updatedUserToken.getRefreshToken(),
-                updatedUserToken.getExpiryDate());
+                updatedUserToken.getExpiryIn());
     }
 }

@@ -4,7 +4,10 @@ import com.authplatform.backend.common.controller.BaseController;
 import com.authplatform.backend.common.response.ApiResponse;
 import com.authplatform.backend.common.response.ApiSuccessCode;
 import com.authplatform.backend.dto.request.EmailVerificationOtpRequest;
+import com.authplatform.backend.dto.request.PhoneOtpResentRequest;
+import com.authplatform.backend.dto.request.PhoneOtpVerifyRequest;
 import com.authplatform.backend.dto.request.VerifyEmailRequest;
+import com.authplatform.backend.dto.response.AuthResponse;
 import com.authplatform.backend.service.OtpService;
 
 import io.swagger.v3.oas.annotations.Operation;
@@ -172,6 +175,139 @@ public class OtpController extends BaseController {
         return buildResponse(
                 ApiSuccessCode.EMAIL_VERIFIED,
                 null,
+                HttpStatus.OK
+        );
+    }
+
+
+    // ================= SEND SMS VERIFICATION OTP =================
+
+    @Operation(
+            summary = "Send SMS verification OTP",
+            description = """
+                    Generates and sends an sms verification OTP to the
+                    registered user's phone number.
+
+                    - Checks whether the user exists.
+                    - Deletes any previously stored verification OTP.
+                    - Generates a new OTP.
+                    - Stores the OTP with its configured expiration time.
+                    - Sends the OTP to the user's registered phone number.
+
+                    The OTP expiration duration is configurable through
+                    application properties.
+                    """
+    )
+    @ApiResponses({
+            @io.swagger.v3.oas.annotations.responses.ApiResponse(
+                    responseCode = "200",
+                    description = "Phone number verification OTP sent successfully",
+                    content = @Content(
+                            mediaType = "application/json",
+                            schema = @Schema(implementation = ApiResponse.class)
+                    )
+            ),
+            @io.swagger.v3.oas.annotations.responses.ApiResponse(
+                    responseCode = "400",
+                    description = "Invalid phone request or validation failure",
+                    content = @Content(
+                            schema = @Schema(implementation = ApiResponse.class)
+                    )
+            ),
+            @io.swagger.v3.oas.annotations.responses.ApiResponse(
+                    responseCode = "404",
+                    description = "User not found with the provided phone number",
+                    content = @Content(
+                            schema = @Schema(implementation = ApiResponse.class)
+                    )
+            ),
+            @io.swagger.v3.oas.annotations.responses.ApiResponse(
+                    responseCode = "500",
+                    description = "Unexpected server error or email delivery failure",
+                    content = @Content(
+                            schema = @Schema(implementation = ApiResponse.class)
+                    )
+            )
+    })
+    @PostMapping("/phone/send")
+    public ResponseEntity<ApiResponse<Void>> sendSms(
+            @RequestBody @Valid PhoneOtpResentRequest request
+    ) {
+        otpService.sendPhoneVerificationOtp(request.phoneNumber());
+        return buildResponse(
+                ApiSuccessCode.PHONE_VERIFICATION_OTP_SENT,
+                null,
+                HttpStatus.OK
+        );
+    }
+
+    // ================= VERIFY PHONE NUMBER OTP =================
+
+    @Operation(
+            summary = "Verify user phone number using OTP",
+            description = """
+                    Verifies the user's phone number using the OTP sent
+                    to their registered phone number.
+
+                    - Checks whether the user exists.
+                    - Retrieves the stored verification OTP.
+                    - Checks whether the OTP has expired.
+                    - Validates the submitted OTP.
+                    - Marks the user's phone number as verified.
+                    - Deletes the successfully used OTP.
+
+                    An OTP can only be successfully used while it remains valid.
+                    """
+    )
+    @ApiResponses({
+            @io.swagger.v3.oas.annotations.responses.ApiResponse(
+                    responseCode = "200",
+                    description = "Phone number verified successfully",
+                    content = @Content(
+                            mediaType = "application/json",
+                            schema = @Schema(implementation = ApiResponse.class)
+                    )
+            ),
+            @io.swagger.v3.oas.annotations.responses.ApiResponse(
+                    responseCode = "400",
+                    description = "Invalid request or validation failure",
+                    content = @Content(
+                            schema = @Schema(implementation = ApiResponse.class)
+                    )
+            ),
+            @io.swagger.v3.oas.annotations.responses.ApiResponse(
+                    responseCode = "404",
+                    description = "User not found",
+                    content = @Content(
+                            schema = @Schema(implementation = ApiResponse.class)
+                    )
+            ),
+            @io.swagger.v3.oas.annotations.responses.ApiResponse(
+                    responseCode = "422",
+                    description = """
+                            OTP verification failed because the OTP is
+                            missing, expired, or incorrect.
+                            """,
+                    content = @Content(
+                            schema = @Schema(implementation = ApiResponse.class)
+                    )
+            ),
+            @io.swagger.v3.oas.annotations.responses.ApiResponse(
+                    responseCode = "500",
+                    description = "Unexpected server error",
+                    content = @Content(
+                            schema = @Schema(implementation = ApiResponse.class)
+                    )
+            )
+    })
+    @PostMapping("/phone/verify")
+    public ResponseEntity<ApiResponse<AuthResponse>> verifyPhoneNumberOtp(
+            @RequestBody @Valid PhoneOtpVerifyRequest request
+    ) {
+        AuthResponse authResponse = otpService.verifyPhoneVerificationOtp(request);
+        return buildResponse(
+                ApiSuccessCode.PHONE_VERIFIED,
+                authResponse,
                 HttpStatus.OK
         );
     }

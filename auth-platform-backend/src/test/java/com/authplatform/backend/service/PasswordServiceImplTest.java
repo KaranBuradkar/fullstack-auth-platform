@@ -136,7 +136,7 @@ public class PasswordServiceImplTest {
             when(userRepository.findByEmail(EMAIL))
                     .thenReturn(Optional.of(user));
 
-            when(user.getEmail()).thenReturn(EMAIL);
+            when(user.getUsername()).thenReturn(EMAIL);
 
             when(otpGenerator.generateOtp())
                     .thenReturn(OTP);
@@ -172,7 +172,7 @@ public class PasswordServiceImplTest {
             when(userRepository.findByEmail(EMAIL))
                     .thenReturn(Optional.of(user));
 
-            when(user.getEmail()).thenReturn(EMAIL);
+            when(user.getUsername()).thenReturn(EMAIL);
 
             when(otpGenerator.generateOtp()).thenReturn(OTP);
 
@@ -208,7 +208,7 @@ public class PasswordServiceImplTest {
             when(userRepository.findByEmail(EMAIL))
                     .thenReturn(Optional.of(user));
 
-            when(user.getEmail()).thenReturn(EMAIL);
+            when(user.getUsername()).thenReturn(EMAIL);
 
             when(otpGenerator.generateOtp()).thenReturn(OTP);
 
@@ -239,7 +239,7 @@ public class PasswordServiceImplTest {
             when(userRepository.findByEmail(EMAIL))
                     .thenReturn(Optional.of(user));
 
-            when(user.getEmail()).thenReturn(EMAIL);
+            when(user.getUsername()).thenReturn(EMAIL);
 
             when(otpGenerator.generateOtp()).thenReturn(OTP);
 
@@ -272,7 +272,7 @@ public class PasswordServiceImplTest {
             when(userRepository.findByEmail(EMAIL))
                     .thenReturn(Optional.of(user));
 
-            when(user.getEmail()).thenReturn(EMAIL);
+            when(user.getUsername()).thenReturn(EMAIL);
 
             when(otpGenerator.generateOtp()).thenReturn(OTP);
 
@@ -312,7 +312,7 @@ public class PasswordServiceImplTest {
             when(userRepository.findByEmail(EMAIL))
                     .thenReturn(Optional.of(user));
 
-            when(user.getEmail()).thenReturn(EMAIL);
+            when(user.getUsername()).thenReturn(EMAIL);
 
             when(otpGenerator.generateOtp()).thenReturn(OTP);
 
@@ -367,7 +367,7 @@ public class PasswordServiceImplTest {
             when(userRepository.findByEmail(EMAIL))
                     .thenReturn(Optional.of(user));
 
-            when(user.getEmail()).thenReturn(EMAIL);
+            when(user.getUsername()).thenReturn(EMAIL);
 
             RuntimeException exception =
                     new RuntimeException("OTP generation failed");
@@ -395,7 +395,7 @@ public class PasswordServiceImplTest {
             when(userRepository.findByEmail(EMAIL))
                     .thenReturn(Optional.of(user));
 
-            when(user.getEmail()).thenReturn(EMAIL);
+            when(user.getUsername()).thenReturn(EMAIL);
 
             when(otpGenerator.generateOtp()).thenReturn(OTP);
 
@@ -882,7 +882,7 @@ public class PasswordServiceImplTest {
             when(userToken.getRefreshToken())
                     .thenReturn(REFRESH_TOKEN);
 
-            when(userToken.getExpiryDate())
+            when(userToken.getExpiryIn())
                     .thenReturn(TOKEN_EXPIRY);
         }
 
@@ -1042,7 +1042,7 @@ public class PasswordServiceImplTest {
             passwordService.changePassword(request);
 
             verify(userToken).setRefreshToken(REFRESH_TOKEN);
-            verify(userToken).setExpiryDate(Date.from(TOKEN_EXPIRY).toInstant());
+            verify(userToken).setExpiryIn(Date.from(TOKEN_EXPIRY).toInstant());
             verify(userToken).setRevoked(false);
 
             verify(userTokenRepository).save(userToken);
@@ -1273,7 +1273,7 @@ public class PasswordServiceImplTest {
             verify(userTokenRepository).findByUser(user);
 
             verify(userToken).setRefreshToken(REFRESH_TOKEN);
-            verify(userToken).setExpiryDate(Date.from(TOKEN_EXPIRY).toInstant());
+            verify(userToken).setExpiryIn(Date.from(TOKEN_EXPIRY).toInstant());
             verify(userToken).setRevoked(false);
 
             verify(userTokenRepository).save(userToken);

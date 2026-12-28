@@ -17,7 +17,6 @@ import com.authplatform.backend.repository.UserTokenRepository;
 import com.authplatform.backend.security.JwtService;
 
 import com.authplatform.backend.service.impl.AuthServiceImpl;
-import org.assertj.core.api.AssertProvider;
 import org.junit.jupiter.api.*;
 import org.junit.jupiter.api.extension.ExtendWith;
 
@@ -135,7 +134,7 @@ public class AuthServiceImplTest {
             when(userTokenRepository.save(any(UserToken.class)))
                     .thenReturn(savedUserToken);
 
-            when(savedUserToken.getExpiryDate())
+            when(savedUserToken.getExpiryIn())
                     .thenReturn(EXPIRY_DATE);
 
             when(userMapper.toResponse(
@@ -205,7 +204,7 @@ public class AuthServiceImplTest {
             when(userTokenRepository.save(any(UserToken.class)))
                     .thenReturn(savedUserToken);
 
-            when(savedUserToken.getExpiryDate())
+            when(savedUserToken.getExpiryIn())
                     .thenReturn(EXPIRY_DATE);
 
             when(userMapper.toResponse(
@@ -265,7 +264,7 @@ public class AuthServiceImplTest {
             when(userTokenRepository.save(any(UserToken.class)))
                     .thenReturn(savedUserToken);
 
-            when(savedUserToken.getExpiryDate())
+            when(savedUserToken.getExpiryIn())
                     .thenReturn(EXPIRY_DATE);
 
             when(userMapper.toResponse(
@@ -329,7 +328,7 @@ public class AuthServiceImplTest {
             when(userTokenRepository.save(any(UserToken.class)))
                     .thenReturn(savedUserToken);
 
-            when(savedUserToken.getExpiryDate())
+            when(savedUserToken.getExpiryIn())
                     .thenReturn(EXPIRY_DATE);
 
             when(userMapper.toResponse(
@@ -384,7 +383,7 @@ public class AuthServiceImplTest {
             when(userTokenRepository.save(any(UserToken.class)))
                     .thenReturn(savedUserToken);
             
-            when(savedUserToken.getExpiryDate())
+            when(savedUserToken.getExpiryIn())
                     .thenReturn(EXPIRY_DATE);
 
             when(userMapper.toResponse(
@@ -412,7 +411,7 @@ public class AuthServiceImplTest {
             assertThat(capturedToken.getUser())
                     .isSameAs(savedUser);
 
-            assertThat(capturedToken.getExpiryDate())
+            assertThat(capturedToken.getExpiryIn())
                     .isEqualTo(EXPIRY_DATE);
         }
 
@@ -449,7 +448,7 @@ public class AuthServiceImplTest {
             when(userTokenRepository.save(any(UserToken.class)))
                     .thenReturn(savedUserToken);
             
-            when(savedUserToken.getExpiryDate())
+            when(savedUserToken.getExpiryIn())
                     .thenReturn(EXPIRY_DATE);
 
             when(userMapper.toResponse(
@@ -475,7 +474,7 @@ public class AuthServiceImplTest {
 
             verify(userTokenRepository).save(captor.capture());
 
-            assertThat(captor.getValue().getExpiryDate())
+            assertThat(captor.getValue().getExpiryIn())
                     .isEqualTo(customExpiry);
         }
 
@@ -514,7 +513,7 @@ public class AuthServiceImplTest {
 
 
 
-            when(savedUserToken.getExpiryDate())
+            when(savedUserToken.getExpiryIn())
                     .thenReturn(EXPIRY_DATE);
 
             when(userMapper.toResponse(
@@ -547,7 +546,7 @@ public class AuthServiceImplTest {
 
             User existingUser = mock(User.class);
 
-            when(existingUser.getEmail()).thenReturn(EMAIL);
+            when(existingUser.getUsername()).thenReturn(EMAIL);
 
             when(userRepository.findByEmail(EMAIL))
                     .thenReturn(Optional.of(existingUser));
@@ -582,7 +581,7 @@ public class AuthServiceImplTest {
 
             User existingUser = mock(User.class);
 
-            when(existingUser.getEmail()).thenReturn(EMAIL);
+            when(existingUser.getUsername()).thenReturn(EMAIL);
 
             when(userRepository.findByEmail(EMAIL))
                     .thenReturn(Optional.of(existingUser));
@@ -630,7 +629,7 @@ public class AuthServiceImplTest {
             when(userTokenRepository.save(any(UserToken.class)))
                     .thenReturn(savedUserToken);
 
-            when(savedUserToken.getExpiryDate())
+            when(savedUserToken.getExpiryIn())
                     .thenReturn(EXPIRY_DATE);
 
             when(userMapper.toResponse(
@@ -684,7 +683,7 @@ public class AuthServiceImplTest {
             when(userTokenRepository.save(any(UserToken.class)))
                     .thenReturn(savedUserToken);
             
-            when(savedUserToken.getExpiryDate())
+            when(savedUserToken.getExpiryIn())
                     .thenReturn(EXPIRY_DATE);
 
             when(userMapper.toResponse(
@@ -696,7 +695,7 @@ public class AuthServiceImplTest {
 
             User differentUser = mock(User.class);
 
-            when(differentUser.getEmail())
+            when(differentUser.getUsername())
                     .thenReturn("different@example.com");
 
             when(userRepository.findByEmail(EMAIL))
@@ -1053,7 +1052,7 @@ public class AuthServiceImplTest {
             when(userTokenRepository.save(any(UserToken.class)))
                     .thenReturn(savedUserToken);
 
-            when(savedUserToken.getExpiryDate())
+            when(savedUserToken.getExpiryIn())
                     .thenReturn(EXPIRY_DATE);
 
             when(userMapper.toResponse(
@@ -1124,7 +1123,7 @@ public class AuthServiceImplTest {
             when(userTokenRepository.save(any(UserToken.class)))
                     .thenReturn(savedUserToken);
 
-            when(savedUserToken.getExpiryDate())
+            when(savedUserToken.getExpiryIn())
                     .thenReturn(EXPIRY_DATE);
 
             when(userMapper.toResponse(
@@ -1190,7 +1189,7 @@ public class AuthServiceImplTest {
             when(userTokenRepository.save(any(UserToken.class)))
                     .thenReturn(savedUserToken);
             
-            when(savedUserToken.getExpiryDate())
+            when(savedUserToken.getExpiryIn())
                     .thenReturn(EXPIRY_DATE);
 
             when(userMapper.toResponse(
@@ -1241,7 +1240,7 @@ public class AuthServiceImplTest {
             when(userTokenRepository.save(any(UserToken.class)))
                     .thenReturn(savedUserToken);
 
-            when(savedUserToken.getExpiryDate())
+            when(savedUserToken.getExpiryIn())
                     .thenReturn(EXPIRY_DATE);
 
             when(userMapper.toResponse(
@@ -1293,7 +1292,7 @@ public class AuthServiceImplTest {
             when(userTokenRepository.save(any(UserToken.class)))
                     .thenReturn(savedUserToken);
 
-            when(savedUserToken.getExpiryDate())
+            when(savedUserToken.getExpiryIn())
                     .thenReturn(EXPIRY_DATE);
 
             when(userMapper.toResponse(
@@ -1400,7 +1399,7 @@ public class AuthServiceImplTest {
             when(userToken.getRefreshToken())
                     .thenReturn(REFRESH_TOKEN);
 
-            when(userToken.getExpiryDate())
+            when(userToken.getExpiryIn())
                     .thenReturn(EXPIRY);
 
             when(userMapper.toResponse(
@@ -1438,7 +1437,7 @@ public class AuthServiceImplTest {
             when(userToken.getRefreshToken())
                     .thenReturn(REFRESH_TOKEN);
 
-            when(userToken.getExpiryDate())
+            when(userToken.getExpiryIn())
                     .thenReturn(EXPIRY);
 
             when(userTokenRepository.findByUser(user))
@@ -1457,7 +1456,7 @@ public class AuthServiceImplTest {
             when(userToken.getRefreshToken())
                     .thenReturn(REFRESH_TOKEN);
 
-            when(userToken.getExpiryDate())
+            when(userToken.getExpiryIn())
                     .thenReturn(EXPIRY);
 
             givenSuccessfulLogin();
@@ -1486,7 +1485,7 @@ public class AuthServiceImplTest {
             when(userToken.getRefreshToken())
                     .thenReturn(REFRESH_TOKEN);
 
-            when(userToken.getExpiryDate())
+            when(userToken.getExpiryIn())
                     .thenReturn(EXPIRY);
 
             when(userTokenRepository.findByUser(user))
@@ -1611,7 +1610,7 @@ public class AuthServiceImplTest {
             when(userToken.getRefreshToken())
                     .thenReturn(REFRESH_TOKEN);
 
-            when(userToken.getExpiryDate())
+            when(userToken.getExpiryIn())
                     .thenReturn(EXPIRY);
 
             when(userTokenRepository.findByUser(user))
@@ -1646,7 +1645,7 @@ public class AuthServiceImplTest {
             when(userToken.getRefreshToken())
                     .thenReturn(REFRESH_TOKEN);
 
-            when(userToken.getExpiryDate())
+            when(userToken.getExpiryIn())
                     .thenReturn(EXPIRY);
 
             when(userTokenRepository.findByUser(user))
@@ -1701,7 +1700,7 @@ public class AuthServiceImplTest {
             when(userToken.getRefreshToken())
                     .thenReturn(REFRESH_TOKEN);
 
-            when(userToken.getExpiryDate())
+            when(userToken.getExpiryIn())
                     .thenReturn(EXPIRY);
 
             when(userTokenRepository.findByUser(user))
@@ -1741,7 +1740,7 @@ public class AuthServiceImplTest {
             when(userToken.getRefreshToken())
                     .thenReturn(REFRESH_TOKEN);
 
-            when(userToken.getExpiryDate())
+            when(userToken.getExpiryIn())
                     .thenReturn(EXPIRY);
 
             when(userTokenRepository.findByUser(user))
@@ -1772,7 +1771,7 @@ public class AuthServiceImplTest {
             when(userToken.getRefreshToken())
                     .thenReturn(REFRESH_TOKEN);
 
-            when(userToken.getExpiryDate())
+            when(userToken.getExpiryIn())
                     .thenReturn(EXPIRY);
 
             when(userTokenRepository.findByUser(user))
@@ -1823,7 +1822,7 @@ public class AuthServiceImplTest {
             when(userToken.getRefreshToken())
                     .thenReturn(REFRESH_TOKEN);
 
-            when(userToken.getExpiryDate())
+            when(userToken.getExpiryIn())
                     .thenReturn(EXPIRY);
             when(userTokenRepository.findByUser(user))
                     .thenReturn(Optional.of(userToken));
@@ -1856,7 +1855,7 @@ public class AuthServiceImplTest {
             when(userToken.getRefreshToken())
                     .thenReturn(REFRESH_TOKEN);
 
-            when(userToken.getExpiryDate())
+            when(userToken.getExpiryIn())
                     .thenReturn(EXPIRY);
             when(userTokenRepository.findByUser(user))
                     .thenReturn(Optional.of(userToken));
@@ -1885,7 +1884,7 @@ public class AuthServiceImplTest {
             when(userToken.getRefreshToken())
                     .thenReturn(REFRESH_TOKEN);
 
-            when(userToken.getExpiryDate())
+            when(userToken.getExpiryIn())
                     .thenReturn(EXPIRY);
             when(userTokenRepository.findByUser(user))
                     .thenReturn(Optional.of(userToken));
@@ -1914,7 +1913,7 @@ public class AuthServiceImplTest {
             when(userToken.getRefreshToken())
                     .thenReturn(REFRESH_TOKEN);
 
-            when(userToken.getExpiryDate())
+            when(userToken.getExpiryIn())
                     .thenReturn(EXPIRY);
             when(userTokenRepository.findByUser(user))
                     .thenReturn(Optional.of(userToken));
@@ -1933,7 +1932,7 @@ public class AuthServiceImplTest {
 
             authService.login(request);
 
-            verify(userToken).setExpiryDate(EXPIRY);
+            verify(userToken).setExpiryIn(EXPIRY);
         }
 
         @Test
@@ -1943,7 +1942,7 @@ public class AuthServiceImplTest {
             when(userToken.getRefreshToken())
                     .thenReturn(REFRESH_TOKEN);
 
-            when(userToken.getExpiryDate())
+            when(userToken.getExpiryIn())
                     .thenReturn(EXPIRY);
             when(userTokenRepository.findByUser(user))
                     .thenReturn(Optional.of(userToken));
@@ -1992,7 +1991,7 @@ public class AuthServiceImplTest {
             when(userToken.getRefreshToken())
                     .thenReturn(REFRESH_TOKEN);
 
-            when(userToken.getExpiryDate())
+            when(userToken.getExpiryIn())
                     .thenReturn(EXPIRY);
             when(userTokenRepository.findByUser(user))
                     .thenReturn(Optional.of(userToken));
@@ -2047,7 +2046,7 @@ public class AuthServiceImplTest {
             when(userTokenRepository.save(userToken))
                     .thenReturn(userToken);
 
-            when(userToken.getExpiryDate())
+            when(userToken.getExpiryIn())
                     .thenReturn(EXPIRY);
 
             when(userMapper.toResponse(
@@ -2297,7 +2296,7 @@ public class AuthServiceImplTest {
             when(userToken.getRefreshToken())
                     .thenReturn(REFRESH_TOKEN);
 
-            when(userToken.getExpiryDate())
+            when(userToken.getExpiryIn())
                     .thenReturn(EXPIRY);
             when(userTokenRepository.findByUser(user))
                     .thenReturn(Optional.of(userToken));
@@ -2346,7 +2345,7 @@ public class AuthServiceImplTest {
             when(userToken.getRefreshToken())
                     .thenReturn(REFRESH_TOKEN);
 
-            when(userToken.getExpiryDate())
+            when(userToken.getExpiryIn())
                     .thenReturn(EXPIRY);
             when(userTokenRepository.findByUser(user))
                     .thenReturn(Optional.of(userToken));
@@ -2400,7 +2399,7 @@ public class AuthServiceImplTest {
             when(userToken.getRefreshToken())
                     .thenReturn(REFRESH_TOKEN);
 
-            when(userToken.getExpiryDate())
+            when(userToken.getExpiryIn())
                     .thenReturn(EXPIRY);
             when(userTokenRepository.findByUser(user))
                     .thenReturn(Optional.of(userToken));
@@ -2470,7 +2469,7 @@ public class AuthServiceImplTest {
             when(userToken.getRefreshToken())
                     .thenReturn(REFRESH_TOKEN);
 
-            when(userToken.getExpiryDate())
+            when(userToken.getExpiryIn())
                     .thenReturn(EXPIRY);
             when(userTokenRepository.findByUser(user))
                     .thenReturn(Optional.of(userToken));
@@ -2525,7 +2524,7 @@ public class AuthServiceImplTest {
             when(userToken.getRefreshToken())
                     .thenReturn(REFRESH_TOKEN);
 
-            when(userToken.getExpiryDate())
+            when(userToken.getExpiryIn())
                     .thenReturn(EXPIRY);
             when(userTokenRepository.findByUser(user))
                     .thenReturn(Optional.of(userToken));
@@ -2592,8 +2591,8 @@ public class AuthServiceImplTest {
                     response.expirationIn().plusSeconds(1));
 
             assertEquals(newRefreshToken, userToken.getRefreshToken());
-            assertThat(expiry).isBetween(userToken.getExpiryDate().minusSeconds(1),
-                    userToken.getExpiryDate().plusSeconds(1));
+            assertThat(expiry).isBetween(userToken.getExpiryIn().minusSeconds(1),
+                    userToken.getExpiryIn().plusSeconds(1));
             assertFalse(userToken.isRevoked());
 
             verify(userTokenRepository).save(userToken);
@@ -2701,8 +2700,8 @@ public class AuthServiceImplTest {
                     response.expirationIn().plusSeconds(1));
 
             assertEquals(newRefreshToken, userToken.getRefreshToken());
-            assertThat(expiry).isBetween(userToken.getExpiryDate().minusSeconds(1),
-                    userToken.getExpiryDate().plusSeconds(1));
+            assertThat(expiry).isBetween(userToken.getExpiryIn().minusSeconds(1),
+                    userToken.getExpiryIn().plusSeconds(1));
             assertFalse(userToken.isRevoked());
 
             verify(userTokenRepository).save(userToken);
