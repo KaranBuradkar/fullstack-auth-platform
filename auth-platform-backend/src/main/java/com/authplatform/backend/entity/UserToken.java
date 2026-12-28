@@ -22,17 +22,17 @@ public class UserToken {
     @Column(nullable = false)
     private boolean revoked = false;
 
-    @Column(name = "expiry_date", nullable = false)
-    private Instant expiryDate;
+    @Column(name = "expiry_in", nullable = false)
+    private Instant expiryIn;
 
     public UserToken() {}
 
     public UserToken(
-            String refreshToken, User user, Instant expiryDate
+            String refreshToken, User user, Instant expiryIn
     ) {
         this.refreshToken = refreshToken;
         this.user = user;
-        this.expiryDate = expiryDate;
+        this.expiryIn = expiryIn;
     }
 
     public Long getId() {
@@ -67,11 +67,11 @@ public class UserToken {
         this.revoked = revoked;
     }
 
-    public Instant getExpiryDate() {
-        return expiryDate;
+    public Instant getExpiryIn() {
+        return expiryIn;
     }
 
-    public void setExpiryDate(Instant expiryDate) {
-        this.expiryDate = expiryDate;
+    public void setExpiryIn(Instant expiryIn) {
+        this.expiryIn = expiryIn;
     }
 }

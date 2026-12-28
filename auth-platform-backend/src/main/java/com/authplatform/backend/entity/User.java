@@ -26,8 +26,11 @@ public class User  implements UserDetails {
     @Column(name = "full_name", nullable = false, length = 150)
     private String fullName;
 
-    @Column(name = "email", unique = true, nullable = false, length = 150)
+    @Column(name = "email", unique = true, length = 150)
     private String email;
+
+    @Column(name = "phone_number", unique = true, length = 15)
+    private String phoneNumber;
 
     @Column(name = "password", length = 150)
     private String password;
@@ -41,6 +44,9 @@ public class User  implements UserDetails {
 
     @Column(name = "email_verified", nullable = false, length = 150)
     private boolean emailVerified = false;
+
+    @Column(name = "phone_verified", nullable = false, length = 150)
+    private boolean phoneVerified = false;
 
     @Enumerated(value = EnumType.STRING)
     @Column(name = "status", nullable = false, length = 150)
@@ -75,10 +81,6 @@ public class User  implements UserDetails {
 
     public void setFullName(String fullName) {
         this.fullName = fullName;
-    }
-
-    public String getEmail() {
-        return email;
     }
 
     public void setEmail(String email) {
@@ -119,12 +121,32 @@ public class User  implements UserDetails {
         this.profilePictureUrl = profilePictureUrl;
     }
 
+    public String getEmail() {
+        return email;
+    }
+
+    public String getPhoneNumber() {
+        return phoneNumber;
+    }
+
+    public void setPhoneNumber(String phoneNumber) {
+        this.phoneNumber = phoneNumber;
+    }
+
     public boolean isEmailVerified() {
         return emailVerified;
     }
 
     public void setEmailVerified(boolean emailVerified) {
         this.emailVerified = emailVerified;
+    }
+
+    public boolean isPhoneVerified() {
+        return phoneVerified;
+    }
+
+    public void setPhoneVerified(boolean phoneVerified) {
+        this.phoneVerified = phoneVerified;
     }
 
     public Status getStatus() {
@@ -151,4 +173,21 @@ public class User  implements UserDetails {
         return updatedAt;
     }
 
+    public static User of(
+            String fullName,
+            String email,
+            String phoneNumber,
+            String password,
+            AuthProvider provider
+    ) {
+        User user = new User();
+
+        user.setFullName(fullName);
+        user.setEmail(email);
+        user.setPhoneNumber(phoneNumber);
+        user.setPassword(password);
+        user.setProvider(provider);
+
+        return user;
+    }
 }

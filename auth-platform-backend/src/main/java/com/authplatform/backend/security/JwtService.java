@@ -72,6 +72,17 @@ public class JwtService {
         return expiry.after(new Date());
     }
 
+    public Long getUserIdFromToken(String token) {
+        try {
+            Claims claims = getClaims(token);
+            Object userId = claims.get("user_id");
+            return Long.parseLong(userId.toString());
+        } catch (Exception e) {
+            log.warn(e.getMessage());
+            throw e;
+        }
+    }
+
     public String getUsernameFromToken(String token) {
         try {
             Claims claims = getClaims(token);

@@ -3,7 +3,6 @@ package com.authplatform.backend.service.impl;
 import com.authplatform.backend.common.exception.*;
 import com.authplatform.backend.common.response.ApiErrorCode;
 import com.authplatform.backend.common.service.email.EmailService;
-import com.authplatform.backend.dto.response.UserTokenResponse;
 import com.authplatform.backend.dto.response.UserTokens;
 import com.authplatform.backend.entity.UserOTP;
 import com.authplatform.backend.entity.UserToken;
@@ -77,7 +76,7 @@ public class PasswordServiceImpl implements PasswordService {
                         .orElseThrow(UserNotFoundException::new);
 
         // Remove previous reset otp
-        userOtpRepository.deleteAllByUserEmail(user.getEmail());
+        userOtpRepository.deleteAllByUserEmail(user.getUsername());
 
         // Generate otp
         String otp = otpGenerator.generateOtp();
@@ -95,7 +94,7 @@ public class PasswordServiceImpl implements PasswordService {
         userOtpRepository.save(resetOtp);
 
         // send otp through email
-        emailService.sendVerificationOtp(user.getEmail(), otp);
+        emailService.sendVerificationOtp(user.getUsername(), otp);
     }
 
     @Transactional(rollbackFor = OtpVerificationException.class)
@@ -181,14 +180,14 @@ public class PasswordServiceImpl implements PasswordService {
         UserToken userToken = getRefreshToken(updatedUser);
         userToken.setRevoked(false);
         userToken.setRefreshToken(refreshToken);
-        userToken.setExpiryDate(expiryDate);
+        userToken.setExpiryIn(expiryDate);
 
         UserToken updatedUserToken = userTokenRepository.save(userToken);
 
         return new UserTokens(
                 accessToken,
                 updatedUserToken.getRefreshToken(),
-                updatedUserToken.getExpiryDate()
+                updatedUserToken.getExpiryIn()
         );
     }
 

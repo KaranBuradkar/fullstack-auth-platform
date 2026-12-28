@@ -13,4 +13,6 @@ public interface UserOtpRepository extends JpaRepository<UserOTP, Long> {
     Optional<UserOTP> findFirstByUserEmail(String email);
 
     void deleteAllByUserEmail(String email);
+
+    void deleteAllByUserPhoneNumber(String phoneNumber);
 }

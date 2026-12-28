@@ -88,7 +88,7 @@ public class EmailOtpServiceImplTest {
 
 
             // Arrange
-            when(user.getEmail()).thenReturn(EMAIL);
+            when(user.getUsername()).thenReturn(EMAIL);
 
             when(userRepository.findByEmail(EMAIL))
                     .thenReturn(Optional.of(user));
@@ -169,7 +169,7 @@ public class EmailOtpServiceImplTest {
         void sendVerificationOtp_shouldDeletePreviousOtpBeforeSavingNewOtp() {
 
             // Arrange
-            when(user.getEmail()).thenReturn(EMAIL);
+            when(user.getUsername()).thenReturn(EMAIL);
             when(userRepository.findByEmail(EMAIL))
                     .thenReturn(Optional.of(user));
 
@@ -258,7 +258,7 @@ public class EmailOtpServiceImplTest {
                     HASHED_OTP
             );
 
-            verify(user).setEmailVerified(true);
+            verify(user).setVerified(true);
 
             verify(userRepository).save(user);
 
@@ -303,7 +303,7 @@ public class EmailOtpServiceImplTest {
                             ApiErrorCode.OTP_NOT_FOUND.message()
                     );
 
-            verify(user, never()).setEmailVerified(true);
+            verify(user, never()).setVerified(true);
 
             verify(userRepository, never()).save(any());
 
@@ -343,7 +343,7 @@ public class EmailOtpServiceImplTest {
                     anyString()
             );
 
-            verify(user, never()).setEmailVerified(true);
+            verify(user, never()).setVerified(true);
 
             verify(userRepository, never()).save(any());
 
@@ -440,7 +440,7 @@ public class EmailOtpServiceImplTest {
             // Assert
             verify(verificationOtp).setAttempt(5);
 
-            verify(user).setEmailVerified(true);
+            verify(user).setVerified(true);
 
             verify(userRepository).save(user);
 

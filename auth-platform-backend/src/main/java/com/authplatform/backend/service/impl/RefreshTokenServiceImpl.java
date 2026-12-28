@@ -53,7 +53,7 @@ public class RefreshTokenServiceImpl implements RefreshTokenService {
 
         // 4. Save User Refresh Token
         userToken.setRefreshToken(refreshToken);
-        userToken.setExpiryDate(expiryDate);
+        userToken.setExpiryIn(expiryDate);
         userToken.setRevoked(false);
         UserToken savedUserToken = userTokenRepository.save(userToken);
 
@@ -64,7 +64,7 @@ public class RefreshTokenServiceImpl implements RefreshTokenService {
         return new UserTokens(
                 accessToken,
                 savedUserToken.getRefreshToken(),
-                savedUserToken.getExpiryDate()
+                savedUserToken.getExpiryIn()
         );
     }
 
@@ -82,7 +82,7 @@ public class RefreshTokenServiceImpl implements RefreshTokenService {
             throw new RefreshTokenRevokedException();
         }
 
-        if(refreshToken.getExpiryDate().isBefore(Instant.now())) {
+        if(refreshToken.getExpiryIn().isBefore(Instant.now())) {
             throw new RefreshTokenExpiredException();
         }
 

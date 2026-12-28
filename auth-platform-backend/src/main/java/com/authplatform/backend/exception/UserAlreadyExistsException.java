@@ -8,4 +8,8 @@ public class UserAlreadyExistsException extends ApiException {
     public UserAlreadyExistsException() {
         super(ApiErrorCode.EMAIL_ALREADY_EXISTS);
     }
+
+    public UserAlreadyExistsException(ApiErrorCode code) {
+        super(code);
+    }
 }

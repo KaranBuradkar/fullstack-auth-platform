@@ -13,6 +13,7 @@ import java.time.Instant;
 @Mapper(componentModel = "spring", unmappedTargetPolicy = ReportingPolicy.IGNORE)
 public interface UserMapper {
 
+    @Mapping(source = "request.email", target = "email")
     User toEntity(RegisterRequest request);
 
     @Mapping(source = "accessToken", target = "accessToken")

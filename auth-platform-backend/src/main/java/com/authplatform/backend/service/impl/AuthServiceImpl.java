@@ -103,7 +103,7 @@ public class AuthServiceImpl implements AuthService {
                 savedUser,
                 accessToken,
                 userToken.getRefreshToken(),
-                saveUserToken.getExpiryDate()
+                saveUserToken.getExpiryIn()
         );
     }
 
@@ -149,7 +149,7 @@ public class AuthServiceImpl implements AuthService {
                 .orElseThrow(UserTokenNotFoundException::new);
 
         userToken.setRefreshToken(refreshToken);
-        userToken.setExpiryDate(expiryDate);
+        userToken.setExpiryIn(expiryDate);
         userToken.setRevoked(false);
         UserToken saveUserToken = userTokenRepository.save(userToken);
 
@@ -162,7 +162,7 @@ public class AuthServiceImpl implements AuthService {
                 authenticUser,
                 accessToken,
                 userToken.getRefreshToken(),
-                saveUserToken.getExpiryDate()
+                saveUserToken.getExpiryIn()
         );
     }
 
@@ -182,7 +182,7 @@ public class AuthServiceImpl implements AuthService {
                 .orElseThrow(UserTokenNotFoundException::new);
 
         userToken.setRevoked(true);
-        userToken.setExpiryDate(Instant.now());
+        userToken.setExpiryIn(Instant.now());
 
         userTokenRepository.save(userToken);
     }
@@ -201,7 +201,7 @@ public class AuthServiceImpl implements AuthService {
             throw new RefreshTokenRevokedException();
         }
 
-        if(refreshToken.getExpiryDate().isBefore(Instant.now())) {
+        if(refreshToken.getExpiryIn().isBefore(Instant.now())) {
             throw new RefreshTokenExpiredException();
         }
 

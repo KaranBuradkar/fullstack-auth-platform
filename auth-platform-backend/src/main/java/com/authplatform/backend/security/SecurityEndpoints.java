@@ -34,7 +34,12 @@ public final class SecurityEndpoints {
             "/oauth2",
             "/login/oauth2",
             "/error",
-            OAUTH2_BASE + "/exchange"
+            OAUTH2_BASE + "/exchange",
+
+            // Phone
+            AUTH_BASE + "/phone/register/request-otp",
+            AUTH_BASE + "/otp/phone/send",
+            AUTH_BASE + "/otp/phone/verify"
     };
 
     // Endpoints that do not require JWT authentication
@@ -54,13 +59,22 @@ public final class SecurityEndpoints {
             "/oauth2",
             "/login/oauth2",
             "/error",
-            OAUTH2_BASE + "/exchange"
+            OAUTH2_BASE + "/exchange",
+
+            // Phone
+            AUTH_BASE + "/phone/register/request-otp",
+            AUTH_BASE + "/otp/phone/send",
+            AUTH_BASE + "/otp/phone/verify"
     );
 
     // Endpoints that unverified users may access
     public static final Set<String> UNVERIFIED_USER_ALLOWED = Set.of(
+            // Email
             AUTH_BASE + "/otp/email/send",
-            AUTH_BASE + "/otp/email/verify"
+            AUTH_BASE + "/otp/email/verify",
+            // Phone
+            AUTH_BASE + "/otp/phone/send",
+            AUTH_BASE + "/otp/phone/verify"
     );
 
     public static boolean shouldSkipJwt(String uri) {

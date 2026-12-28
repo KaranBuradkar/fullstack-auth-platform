@@ -171,7 +171,7 @@ public class OAuth2SuccessHandlerTest {
         User user = new User();
         user.setEmail(EMAIL);
         user.setFullName(NAME);
-        user.setEmailVerified(true);
+        user.setVerified(true);
         user.setProvider(AuthProvider.LOCAL);
         user.setProfilePictureUrl("https://example.com/old-profile.jpg");
 
@@ -274,7 +274,7 @@ public class OAuth2SuccessHandlerTest {
         verify(userRepository, atLeastOnce()).findByEmail(EMAIL);
         verify(userRepository, atLeastOnce()).save(userCaptor.capture());
 
-        assertEquals(EMAIL, userCaptor.getValue().getEmail());
+        assertEquals(EMAIL, userCaptor.getValue().getUsername());
     }
 
     // Test Case 05
@@ -297,7 +297,7 @@ public class OAuth2SuccessHandlerTest {
         User savedUser = userCaptor.getValue();
 
         // OAuth profile details
-        assertEquals(EMAIL, savedUser.getEmail());
+        assertEquals(EMAIL, savedUser.getUsername());
         assertEquals(NAME, savedUser.getFullName());
         assertEquals(PICTURE, savedUser.getProfilePictureUrl());
 
@@ -305,7 +305,7 @@ public class OAuth2SuccessHandlerTest {
         assertEquals(AuthProvider.GOOGLE, savedUser.getProvider());
         assertEquals(Role.CLIENT, savedUser.getRole());
         assertEquals(Status.ACTIVE, savedUser.getStatus());
-        assertTrue(savedUser.isEmailVerified());
+        assertTrue(savedUser.isVerified());
     }
 
     // Test Case 06
@@ -327,7 +327,7 @@ public class OAuth2SuccessHandlerTest {
         User savedUser = userCaptor.getAllValues()
                 .get(userCaptor.getAllValues().size() - 1);
 
-        assertEquals(EMAIL, savedUser.getEmail());
+        assertEquals(EMAIL, savedUser.getUsername());
         assertEquals(NAME, savedUser.getFullName());
         assertEquals(PICTURE, savedUser.getProfilePictureUrl());
     }
@@ -344,13 +344,13 @@ public class OAuth2SuccessHandlerTest {
         mockSetup();
 
         User existingUser = createExistingUser();
-        existingUser.setEmailVerified(false);
+        existingUser.setVerified(false);
 
         mockExistingUser(existingUser);
 
         executeAuthentication();
 
-        assertTrue(existingUser.isEmailVerified());
+        assertTrue(existingUser.isVerified());
 
         verify(userRepository).save(existingUser);
     }
@@ -364,13 +364,13 @@ public class OAuth2SuccessHandlerTest {
         mockSetup();
 
         User existingUser = createExistingUser();
-        existingUser.setEmailVerified(true);
+        existingUser.setVerified(true);
 
         mockExistingUser(existingUser);
 
         executeAuthentication();
 
-        assertTrue(existingUser.isEmailVerified());
+        assertTrue(existingUser.isVerified());
 
         verify(userRepository).save(existingUser);
     }
@@ -472,7 +472,7 @@ public class OAuth2SuccessHandlerTest {
         mockSetup();
 
         User existingUser = createExistingUser();
-        existingUser.setEmailVerified(false);
+        existingUser.setVerified(false);
         existingUser.setProfilePictureUrl(null);
 
         mockExistingUser(existingUser);
@@ -487,7 +487,7 @@ public class OAuth2SuccessHandlerTest {
         User savedUser = userCaptor.getValue();
 
         assertSame(existingUser, savedUser);
-        assertTrue(savedUser.isEmailVerified());
+        assertTrue(savedUser.isVerified());
         assertEquals(AuthProvider.GOOGLE, savedUser.getProvider());
         assertEquals(PICTURE, savedUser.getProfilePictureUrl());
     }
@@ -559,7 +559,7 @@ public class OAuth2SuccessHandlerTest {
 
         assertNotNull(savedToken);
         assertEquals(REFRESH_TOKEN, savedToken.getRefreshToken());
-        assertEquals(EXPIRY, savedToken.getExpiryDate());
+        assertEquals(EXPIRY, savedToken.getExpiryIn());
         assertFalse(savedToken.isRevoked());
     }
 
@@ -582,7 +582,7 @@ public class OAuth2SuccessHandlerTest {
         executeAuthentication();
 
         verify(existingToken).setRefreshToken(REFRESH_TOKEN);
-        verify(existingToken).setExpiryDate(EXPIRY);
+        verify(existingToken).setExpiryIn(EXPIRY);
     }
 
     // Test Case 18

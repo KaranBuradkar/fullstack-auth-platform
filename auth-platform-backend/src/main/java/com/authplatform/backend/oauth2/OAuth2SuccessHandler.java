@@ -109,7 +109,7 @@ public class OAuth2SuccessHandler implements AuthenticationSuccessHandler {
         }
 
         userToken.setRefreshToken(refreshToken);
-        userToken.setExpiryDate(expiryDate);
+        userToken.setExpiryIn(expiryDate);
         userToken.setRevoked(false);
 
         userTokenRepository.save(userToken);
