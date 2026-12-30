@@ -66,6 +66,7 @@ public class EmailOtpServiceImpl implements EmailOtpService {
                 otpEncoder.encode(OtpPurpose.EMAIL_VERIFICATION, otp),
                 0,
                 otpProperties.maxAttempts(),
+                OtpPurpose.EMAIL_VERIFICATION,
                 Instant.now().plusSeconds(otpGenerator.getOtpExpiration())
         );
 
@@ -85,7 +86,7 @@ public class EmailOtpServiceImpl implements EmailOtpService {
 
         // Fetch UserOTP
         UserOTP verificationOtp = userOtpRepository
-                .findFirstByUser(user)
+                .findFirstByUserAndOtpPurpose(user, OtpPurpose.EMAIL_VERIFICATION)
                 .orElseThrow(() -> new OtpVerificationException(ApiErrorCode.OTP_NOT_FOUND));
 
 

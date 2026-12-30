@@ -1,5 +1,6 @@
 package com.authplatform.backend.entity;
 
+import com.authplatform.backend.security.otp.OtpPurpose;
 import jakarta.persistence.*;
 
 import java.time.Instant;
@@ -23,6 +24,10 @@ public class UserOTP {
 
     @Column(name = "max_attempt", nullable = false)
     private int maxAttempt;
+
+    @Enumerated(value = EnumType.STRING)
+    @Column(name = "otp_purpose", nullable = false)
+    private OtpPurpose otpPurpose;
 
     @Column(name = "expires_at", nullable = false)
     private Instant expiresAt;
@@ -78,12 +83,25 @@ public class UserOTP {
         this.expiresAt = expiresAt;
     }
 
-    public static UserOTP of(User user, String hashedOtp, int attempt, int maxAttempt, Instant expiresAt) {
+    public OtpPurpose getOtpPurpose() {
+        return otpPurpose;
+    }
+
+    public void setOtpPurpose(OtpPurpose otpPurpose) {
+        this.otpPurpose = otpPurpose;
+    }
+
+    public static UserOTP of(
+            User user, String hashedOtp,
+            int attempt, int maxAttempt,
+            OtpPurpose purpose,
+            Instant expiresAt) {
         UserOTP userOTP = new UserOTP();
         userOTP.setUser(user);
         userOTP.setHashedOtp(hashedOtp);
         userOTP.setAttempt(attempt);
         userOTP.setMaxAttempt(maxAttempt);
+        userOTP.setOtpPurpose(purpose);
         userOTP.setExpiresAt(expiresAt);
         return userOTP;
     }

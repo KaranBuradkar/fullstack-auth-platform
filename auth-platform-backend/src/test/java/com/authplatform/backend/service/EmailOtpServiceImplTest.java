@@ -220,7 +220,7 @@ public class EmailOtpServiceImplTest {
             when(userRepository.findByEmail(EMAIL))
                     .thenReturn(Optional.of(user));
 
-            when(userOtpRepository.findFirstByUser(user))
+            when(userOtpRepository.findFirstByUserAndOtpPurpose(user))
                     .thenReturn(Optional.of(verificationOtp));
 
             when(verificationOtp.getAttempt()).thenReturn(0);
@@ -280,7 +280,7 @@ public class EmailOtpServiceImplTest {
             verify(userRepository).findByEmail(EMAIL);
 
             verify(userOtpRepository, never())
-                    .findFirstByUser(any());
+                    .findFirstByUserAndOtpPurpose(any());
 
             verifyNoInteractions(otpEncoder);
         }
@@ -292,7 +292,7 @@ public class EmailOtpServiceImplTest {
             when(userRepository.findByEmail(EMAIL))
                     .thenReturn(Optional.of(user));
 
-            when(userOtpRepository.findFirstByUser(user))
+            when(userOtpRepository.findFirstByUserAndOtpPurpose(user))
                     .thenReturn(Optional.empty());
 
             // Act & Assert
@@ -319,7 +319,7 @@ public class EmailOtpServiceImplTest {
             when(userRepository.findByEmail(EMAIL))
                     .thenReturn(Optional.of(user));
 
-            when(userOtpRepository.findFirstByUser(user))
+            when(userOtpRepository.findFirstByUserAndOtpPurpose(user))
                     .thenReturn(Optional.of(verificationOtp));
 
             when(verificationOtp.getAttempt()).thenReturn(5);
@@ -357,7 +357,7 @@ public class EmailOtpServiceImplTest {
             when(userRepository.findByEmail(EMAIL))
                     .thenReturn(Optional.of(user));
 
-            when(userOtpRepository.findFirstByUser(user))
+            when(userOtpRepository.findFirstByUserAndOtpPurpose(user))
                     .thenReturn(Optional.of(verificationOtp));
 
             when(verificationOtp.getAttempt()).thenReturn(0);

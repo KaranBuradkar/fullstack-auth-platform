@@ -64,4 +64,22 @@ export const authService = {
         const response = await axiosClient.post(API_ENDPOINTS.OAUTH2.AUTH_CODE_EXCHANGE, payload);
         return response.data;
     },
+
+    // Register with phone number
+    async registerWithPhoneNumber(payload) {
+        const response = await axiosClient.post(API_ENDPOINTS.PHONE.REGISTER, payload);
+        return response.data;
+    },
+
+    // Verify a phone number OTP and receive the authenticated user session
+    async verifyPhoneNumberOTP(payload) {
+        const response = await axiosClient.post(API_ENDPOINTS.PHONE.VERIFY_OTP, payload);
+        return response.data;
+    },
+
+    // Resend an OTP to a phone number
+    async resendPhoneNumberOTP(payload) {
+        const response = await axiosClient.post(API_ENDPOINTS.PHONE.RESEND_OTP, payload);
+        return response.data;
+    },
 }

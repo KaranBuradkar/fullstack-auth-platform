@@ -87,6 +87,7 @@ public class PasswordServiceImpl implements PasswordService {
                 otpEncoder.encode(OtpPurpose.PASSWORD_RESET, otp),
                 0,
                 otpProperties.maxAttempts(),
+                OtpPurpose.PASSWORD_RESET,
                 Instant.now().plusSeconds(otpGenerator.getOtpExpiration())
         );
 
