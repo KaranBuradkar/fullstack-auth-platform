@@ -18,7 +18,7 @@ public record PhoneRegisterRequest (
                 example = "9876543210",
                 requiredMode = Schema.RequiredMode.REQUIRED
         )
-        @NotBlank(message = "Email is required")
+        @NotBlank(message = "Phone number is required")
         String phoneNumber
 ) {
 }

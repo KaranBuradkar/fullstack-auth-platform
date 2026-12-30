@@ -18,6 +18,13 @@ export const API_ENDPOINTS = {
         RESET_PASSWORD: "/api/v1/auth/password/reset",
     },
 
+    // Phone number registration and OTP authentication
+    PHONE: {
+        REGISTER: "/api/v1/auth/phone/register/request-otp",
+        VERIFY_OTP: "/api/v1/auth/otp/phone/verify",
+        RESEND_OTP: "/api/v1/auth/otp/phone/send",
+    },
+
     // OAuth2 related api endpoints
     OAUTH2: {
         GOOGLE_LOGIN_URL: `${BACKEND_BASE_URL}/oauth2/authorization/google`,

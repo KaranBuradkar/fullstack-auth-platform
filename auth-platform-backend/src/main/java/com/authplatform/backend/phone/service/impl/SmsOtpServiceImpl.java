@@ -63,7 +63,7 @@ public class SmsOtpServiceImpl implements SmsOtpService {
         this.userMapper = userMapper;
     }
 
-
+    @Transactional
     @Override
     public void sendVerificationOtp(String phoneNumber) {
 
@@ -77,7 +77,7 @@ public class SmsOtpServiceImpl implements SmsOtpService {
 
         // Get User otp
         UserOTP verificationOtp = userOtpRepository
-                .findFirstByUser(user)
+                .findFirstByUserAndOtpPurpose(user, OtpPurpose.PHONE_NUMBER_VERIFICATION)
                 .orElse(null);
 
         if (verificationOtp == null) {
@@ -86,6 +86,7 @@ public class SmsOtpServiceImpl implements SmsOtpService {
                     otpEncoder.encode(OtpPurpose.PHONE_NUMBER_VERIFICATION, otp),
                     0,
                     otpProperties.maxAttempts(),
+                    OtpPurpose.PHONE_NUMBER_VERIFICATION,
                     Instant.now().plusSeconds(
                             otpGenerator.getOtpExpiration())
             );
@@ -123,7 +124,7 @@ public class SmsOtpServiceImpl implements SmsOtpService {
 
         // 2. Fetch UserOTP
         UserOTP verificationOtp = userOtpRepository
-                .findFirstByUser(user)
+                .findFirstByUserAndOtpPurpose(user, OtpPurpose.PHONE_NUMBER_VERIFICATION)
                 .orElseThrow(OtpVerificationException::new);
 
         // 3. Check verify attempt limit
@@ -161,12 +162,15 @@ public class SmsOtpServiceImpl implements SmsOtpService {
         String refreshToken = jwtService.generateNewRefreshToken(savedUser);
         Date expiry = jwtService.getExpiry(refreshToken);
 
-        // 5. Create user token to store record of refresh token
-        UserToken userToken = new UserToken(
-                refreshToken,
-                savedUser,
-                expiry.toInstant()
-        );
+        // 5. Fetch or Create user token to store record of refresh token
+        UserToken userToken = userTokenRepository
+                .findByUser(savedUser)
+                .orElse(new UserToken());
+
+        userToken.setRefreshToken(refreshToken);
+        userToken.setUser(savedUser);
+        userToken.setExpiryIn(expiry.toInstant());
+
         UserToken savedUserToken = userTokenRepository
                 .save(userToken);
 

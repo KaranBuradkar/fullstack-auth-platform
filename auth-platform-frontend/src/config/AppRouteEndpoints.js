@@ -16,6 +16,12 @@ export const APP_ROUTES = {
         FAILURE: "/oauth2/failure"
     },
 
+    // Phone related routes
+    PHONE: {
+        REGISTER: "/phone/register",
+        VERIFICATION: "/phone/verify"
+    },
+
     // User details and personalizations
     USER: {
         PROFILE: "/profile",

@@ -17,11 +17,16 @@ import io.swagger.v3.oas.annotations.media.Content;
 import io.swagger.v3.oas.annotations.media.Schema;
 
 import jakarta.servlet.http.HttpServletRequest;
+import jakarta.servlet.http.HttpServletResponse;
 import jakarta.validation.Valid;
 
+import org.springframework.http.HttpHeaders;
 import org.springframework.http.HttpStatus;
+import org.springframework.http.ResponseCookie;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
+
+import java.time.Duration;
 
 @Tag(
         name = "Email Verification",
@@ -36,13 +41,16 @@ import org.springframework.web.bind.annotation.*;
 public class OtpController extends BaseController {
 
     private final OtpService otpService;
+    private final HttpServletResponse httpServletResponse;
 
     public OtpController(
             OtpService otpService,
-            HttpServletRequest request
+            HttpServletRequest request,
+            HttpServletResponse httpServletResponse
     ) {
         super(request);
         this.otpService = otpService;
+        this.httpServletResponse = httpServletResponse;
     }
 
     // ================= SEND EMAIL VERIFICATION OTP =================
@@ -304,11 +312,30 @@ public class OtpController extends BaseController {
     public ResponseEntity<ApiResponse<AuthResponse>> verifyPhoneNumberOtp(
             @RequestBody @Valid PhoneOtpVerifyRequest request
     ) {
-        AuthResponse authResponse = otpService.verifyPhoneVerificationOtp(request);
-        return buildResponse(
-                ApiSuccessCode.PHONE_VERIFIED,
-                authResponse,
-                HttpStatus.OK
+        AuthResponse authResponse = otpService
+                .verifyPhoneVerificationOtp(request);
+
+        ResponseEntity<ApiResponse<AuthResponse>> responseEntity =
+                buildResponse(
+                        ApiSuccessCode.PHONE_VERIFIED,
+                        authResponse,
+                        HttpStatus.OK
+                );
+
+        ResponseCookie cookie = ResponseCookie
+                .from("refreshToken", authResponse.refreshToken())
+                .httpOnly(true)
+                .secure(true)
+                .sameSite("Lax")
+                .path("/api/v1/auth")
+                .maxAge(Duration.ofDays(7))
+                .build();
+
+        httpServletResponse.addHeader(
+                HttpHeaders.SET_COOKIE,
+                cookie.toString()
         );
+
+        return responseEntity;
     }
 }

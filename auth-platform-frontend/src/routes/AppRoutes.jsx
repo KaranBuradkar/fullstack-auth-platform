@@ -9,6 +9,7 @@ import ForgotPassword from "../pages/auth/ForgotPassword";
 import OAuthSuccess from "../pages/oauth2/OAuthSuccess";
 import OAuthFailure from "../pages/oauth2/OAuthFailure";
 import UserProfile from "../pages/user/UserProfile";
+import PhoneNumberAuth from "../pages/phone/PhoneNumberAuth";
 
 import { useAuth } from "../hooks/useAuth";
 import { APP_ROUTES } from "../config/AppRouteEndpoints";
@@ -115,6 +116,15 @@ const AppRoutes = () => {
           element={
             <PublicRoute>
               <ForgotPassword />
+            </PublicRoute>
+          }
+        />
+
+        <Route
+          path={APP_ROUTES.PHONE.REGISTER}
+          element={
+            <PublicRoute>
+              <PhoneNumberAuth />
             </PublicRoute>
           }
         />

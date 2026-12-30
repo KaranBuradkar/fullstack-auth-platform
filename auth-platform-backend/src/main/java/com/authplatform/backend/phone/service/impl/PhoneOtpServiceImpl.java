@@ -1,10 +1,8 @@
 package com.authplatform.backend.phone.service.impl;
 
-import com.authplatform.backend.common.response.ApiErrorCode;
 import com.authplatform.backend.dto.request.PhoneRegisterRequest;
 import com.authplatform.backend.entity.User;
 import com.authplatform.backend.entity.enums.AuthProvider;
-import com.authplatform.backend.exception.UserAlreadyExistsException;
 import com.authplatform.backend.mapper.UserMapper;
 import com.authplatform.backend.phone.service.PhoneOtpService;
 import com.authplatform.backend.repository.UserOtpRepository;
@@ -57,20 +55,19 @@ public class PhoneOtpServiceImpl implements PhoneOtpService {
                 .orElse(null);
 
         // 2. validate no user exists with the same phone number
-        if (user != null) {
-            log.warn("An account with this phone number already exists");
-            throw new UserAlreadyExistsException(ApiErrorCode.PHONE_ALREADY_EXISTS);
+        if (user == null) {
+            // 3. Create new User entity
+            user = User.of(
+                    request.fullName(),
+                    null,
+                    request.phoneNumber(),
+                    null,
+                    AuthProvider.LOCAL
+            );
         }
 
-        // 3. Create new User entity
-        user = User.of(
-                request.fullName(),
-                null,
-                request.phoneNumber(),
-                null,
-                AuthProvider.LOCAL
-        );
         User savedUser = userRepository.save(user);
+        // Send otp to user's phone number
         otpService.sendPhoneVerificationOtp(savedUser.getPhoneNumber());
     }
 }

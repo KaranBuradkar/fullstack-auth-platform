@@ -8,7 +8,10 @@ import { APP_ROUTES } from "../../config/AppRouteEndpoints";
 import { tokenStorage } from "../../utils/storage";
 import { tokenSessionStorage } from "../../utils/SessionStorage";
 import { getApiErrorMessage } from '../../utils/apiError';
-import OAuth2 from "../oauth2/OAuth2";
+import { API_ENDPOINTS } from '../../api/endpoints'
+import AuthProviderButton from "../../components/common/AuthProviderButton";
+import GoogleIcon from "../../components/icons/GoogleIcon";
+import PhoneIcon from "../../components/icons/PhoneIcon";
 
 const Login = () => {
 
@@ -165,8 +168,27 @@ const Login = () => {
           <div className="h-px flex-1 bg-gray-200" />
         </div>
 
-        {/* Google Login */}
-        <OAuth2 />
+        
+        {/* Alternative Authentication */}
+
+        <AuthProviderButton
+          icon={<GoogleIcon />}
+          label="Continue with Google"
+          onClick={() => {
+            window.location.href = API_ENDPOINTS.OAUTH2.GOOGLE_LOGIN_URL;
+          }}
+        />
+
+        <AuthProviderButton
+          icon={<PhoneIcon />}
+          label="Continue with Phone Number"
+          onClick={() => {
+            navigate(APP_ROUTES.PHONE.REGISTER, {
+              replace: true,
+            });
+          }}
+        />
+
 
         {/* Register */}
         <p className="mt-6 text-center text-sm text-gray-600">
