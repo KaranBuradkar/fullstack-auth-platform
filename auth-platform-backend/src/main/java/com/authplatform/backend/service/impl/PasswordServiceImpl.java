@@ -76,7 +76,7 @@ public class PasswordServiceImpl implements PasswordService {
                         .orElseThrow(UserNotFoundException::new);
 
         // Remove previous reset otp
-        userOtpRepository.deleteAllByUserEmail(user.getUsername());
+        userOtpRepository.deleteAllByUserEmail(user.getEmail());
 
         // Generate otp
         String otp = otpGenerator.generateOtp();

@@ -183,6 +183,11 @@ public enum ApiErrorCode {
             "No active OTP request was found"
     ),
 
+    OTP_FAILED_TO_SEND(
+            HttpStatus.BAD_GATEWAY,
+            "OTP failed to send"
+    ),
+
     // =========================
     // Password
     // =========================
