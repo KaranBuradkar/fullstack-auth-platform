@@ -48,6 +48,13 @@ application:
   frontend:
     url: [FRONTEND_URL]
 
+sms:
+  textplate:
+    base-url: https://api.textplate.in
+    api-token: [TEXTPLATE_API_KEY]
+    template-id: e09d6413a6d6b287298a7309170f1a3d07be2bac # Template 1: otp
+    otp-expiry: 5 # 5 minutes
+
 logging:
   structured:
     format:
